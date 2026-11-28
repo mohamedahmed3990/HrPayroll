@@ -14,7 +14,9 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/@bs" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+@* .Value = the raw text: printing the localized string itself would run string.Format on "{0}" with no arguments and throw.
+   The placeholders are filled in by site.js. *@
+<body data-pg-showing="@T["PagerShowing"].Value" data-pg-per-page="@T["PagerRowsPerPage"].Value" data-pg-all="@T["PagerAll"].Value">
 @if (User.Identity?.IsAuthenticated == true)
 {
     <div class="app-shell">
@@ -27,7 +29,7 @@
                     <a class="nav-link @(current == "MyPay" ? "active" : "")" asp-controller="MyPay" asp-action="Index">@T["MyPay"]</a>
                 }
 
-                @if (await Perm.HasAnyAsync(Permissions.EmployeesView, Permissions.BranchesManage, Permissions.CompanyShareView))
+                @if (await Perm.HasAnyAsync(Permissions.EmployeesView, Permissions.BranchesManage))
                 {
                     <div class="nav-section">@T["HRManagement"]</div>
                     @if (await Perm.HasAsync(Permissions.EmployeesView))
@@ -37,10 +39,6 @@
                     @if (await Perm.HasAsync(Permissions.BranchesManage))
                     {
                         <a class="nav-link @(current == "Branches" ? "active" : "")" asp-controller="Branches" asp-action="Index">@T["Branches"]</a>
-                    }
-                    @if (await Perm.HasAsync(Permissions.CompanyShareView))
-                    {
-                        <a class="nav-link @(current == "CompanyShare" ? "active" : "")" asp-controller="CompanyShare" asp-action="Index">@T["CompanyShare"]</a>
                     }
                 }
 
@@ -122,6 +120,7 @@ else
 }
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

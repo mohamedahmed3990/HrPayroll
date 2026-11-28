@@ -92,8 +92,10 @@ public class PayrollServiceTests
         Assert.Equal("موظف A1", a1.EmployeeNameAr);
         Assert.NotEmpty(a1.BranchNameAr);
         Assert.Equal(16700m, a1.InsuredSalary);
-        Assert.Equal(new[] { "basic_salary", "company_borne_tax", "buffet_ded", "income_tax", "loan_ded", "social_ins_emp" },
+        Assert.Equal(new[] { "basic_salary", "company_borne_tax", "buffet_ded", "income_tax", "loan_ded", "social_ins_emp", "social_ins_company" },
                      a1.Lines.OrderBy(l => l.DisplayOrder).Select(l => l.ComponentCode).ToArray());
+        // The company share is stored with the payslip (16700 x 18.75%) but is not in gross, deductions or net (checked above)
+        Assert.Equal(3131.25m, a1.Lines.Single(l => l.ComponentCode == "social_ins_company").Amount);
 
         var a2 = await e.Db.Payslips.SingleAsync(p => p.EmployeeCode == "A2");
         Assert.Equal(31500m, a2.Gross);
@@ -319,6 +321,11 @@ public class PayrollServiceTests
         var sheet = (await e.Svc.GetSheetAsync(e.PeriodId, null, null))!;
 
         Assert.Equal(new[] { "basic_salary", "fuel_allowance", "buffet_ded", "loan_ded", "social_ins_emp" }, sheet.Columns.Select(c => c.Code).ToArray());
+        // The company share columns are only for users allowed to see the company share
+        var withCompany = (await e.Svc.GetSheetAsync(e.PeriodId, null, null, includeCompanyContributions: true))!;
+        Assert.Equal("social_ins_company", withCompany.Columns.Last().Code);
+        Assert.Equal(2 * 3131.25m, withCompany.ColumnTotals["social_ins_company"]);
+        Assert.Equal(sheet.TotalNet, withCompany.TotalNet);
         Assert.Equal(5000m, sheet.ColumnTotals["basic_salary"]);
         Assert.Equal(3674m, sheet.ColumnTotals["social_ins_emp"]);                 // 2 x 1837
         Assert.Equal(sheet.Rows.Sum(r => r.Net), sheet.TotalNet);

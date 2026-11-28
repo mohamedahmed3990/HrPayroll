@@ -48,7 +48,7 @@ public class PayrollService : IPayrollService
         }).ToList();
     }
 
-    public async Task<PayrollSheetDto?> GetSheetAsync(int periodId, int? branchId, string? search)
+    public async Task<PayrollSheetDto?> GetSheetAsync(int periodId, int? branchId, string? search, bool includeCompanyContributions = false)
     {
         var period = await _uow.Periods.GetByIdAsync(periodId);
         if (period == null) return null;
@@ -62,7 +62,8 @@ public class PayrollService : IPayrollService
         }
 
         // Columns: every component that has a value for someone this month, in configured order.
-        var columns = slips.SelectMany(p => p.Lines)
+        bool Visible(PayslipLine l) => includeCompanyContributions || l.Kind != ComponentKind.CompanyContribution;
+        var columns = slips.SelectMany(p => p.Lines).Where(Visible)
             .GroupBy(l => l.ComponentCode)
             .Select(g => new { Line = g.OrderBy(l => l.DisplayOrder).First(), Order = g.Min(l => l.DisplayOrder) })
             .OrderBy(x => x.Order)
@@ -78,7 +79,7 @@ public class PayrollService : IPayrollService
             Name = NameHelper.Pick(p.EmployeeNameAr, p.EmployeeNameEn), NameAr = p.EmployeeNameAr,
             BranchName = NameHelper.Pick(p.BranchNameAr, p.BranchNameEn), BranchNameAr = p.BranchNameAr,
             InsuredSalary = p.InsuredSalary,
-            Amounts = p.Lines.ToDictionary(l => l.ComponentCode, l => l.Amount),
+            Amounts = p.Lines.Where(Visible).ToDictionary(l => l.ComponentCode, l => l.Amount),
             Gross = p.Gross, TotalDeductions = p.TotalDeductions, Net = p.Net,
             Warnings = SplitWarnings(p.Warnings)
         }).ToList();
@@ -299,13 +300,14 @@ public class PayrollService : IPayrollService
     // Excel export (same layout as the old sheet)
     // =====================================================================================
 
-    public async Task<byte[]?> BuildSheetExcelAsync(int periodId, int? branchId)
+    public async Task<byte[]?> BuildSheetExcelAsync(int periodId, int? branchId, bool includeCompanyContributions = false)
     {
-        var sheet = await GetSheetAsync(periodId, branchId, null);
+        var sheet = await GetSheetAsync(periodId, branchId, null, includeCompanyContributions);
         if (sheet == null) return null;
 
         var earnings = sheet.Columns.Where(c => c.Kind == ComponentKind.Earning).ToList();
         var deductions = sheet.Columns.Where(c => c.Kind == ComponentKind.Deduction).ToList();
+        var company = sheet.Columns.Where(c => c.Kind == ComponentKind.CompanyContribution).ToList();
 
         using var wb = new XLWorkbook();
         var ws = wb.AddWorksheet("مسير الرواتب");
@@ -328,6 +330,8 @@ public class PayrollService : IPayrollService
         headers.AddRange(deductions.Select(c => (c.NameAr, (Func<SheetRowDto, XLCellValue>)(r => -r.Amounts.GetValueOrDefault(c.Code)), true)));
         headers.Add(("اجمالي الخصومات", r => -r.TotalDeductions, true));
         headers.Add(("الإجمالى", r => r.Net, true));
+        // Company contributions (employer cost) come after net: they are not part of the employee's pay
+        headers.AddRange(company.Select(c => (c.NameAr, (Func<SheetRowDto, XLCellValue>)(r => r.Amounts.GetValueOrDefault(c.Code)), true)));
 
         const int headerRow = 3;
         for (var i = 0; i < headers.Count; i++)

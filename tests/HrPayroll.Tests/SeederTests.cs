@@ -21,7 +21,7 @@ public class SeederTests
         await Seed(w);
 
         Assert.Equal(4, await w.Db.Branches.CountAsync());
-        Assert.Equal(20, await w.Db.PayComponents.CountAsync());
+        Assert.Equal(21, await w.Db.PayComponents.CountAsync());
         Assert.Equal(AppRoles.All.OrderBy(x => x), w.Roles.Roles.Select(r => r.Name!).AsEnumerable().OrderBy(x => x));
         Assert.Equal(Permissions.Defaults.Values.Sum(v => v.Length), await w.Db.RolePermissions.CountAsync());
 
@@ -51,7 +51,7 @@ public class SeederTests
         using var w = new IdentityTestWorld();                       // nothing configured: what production looks like by default
         await Seed(w);
         Assert.Empty(await w.Users.Users.ToListAsync());
-        Assert.Equal(20, await w.Db.PayComponents.CountAsync());      // the rest is still seeded
+        Assert.Equal(21, await w.Db.PayComponents.CountAsync());      // the rest is still seeded
 
         using var half = new IdentityTestWorld(new() { ["Seed:AdminEmail"] = "a@b.test" });   // an email without a password is not enough
         await Seed(half);

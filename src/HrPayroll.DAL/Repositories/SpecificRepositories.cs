@@ -44,6 +44,20 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
     public Task<bool> CodeExistsAsync(string code, int? excludeId = null) =>
         Set.AnyAsync(e => e.Code == code && (excludeId == null || e.Id != excludeId));
 
+    /// <summary>Next sequential numeric code (max existing numeric code + 1), zero-padded to 4 digits.</summary>
+    public async Task<string> GenerateNextCodeAsync()
+    {
+        var codes = await Set.AsNoTracking().Select(e => e.Code).ToListAsync();
+        long max = 0;
+        foreach (var c in codes)
+            if (c.Length <= 18 && long.TryParse(c, out var n) && n > max) max = n;
+
+        string next;
+        do { next = (++max).ToString("D4"); }
+        while (codes.Contains(next));
+        return next;
+    }
+
     public Task<List<Employee>> SearchAsync(string? search, bool? isActive)
     {
         var q = Set.AsNoTracking().Include(e => e.Branch).AsQueryable();

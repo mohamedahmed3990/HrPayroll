@@ -20,13 +20,6 @@
                 <input class="form-check-input" asp-for="UpdateExisting" />
                 <label class="form-check-label" asp-for="UpdateExisting"></label>
             </div>
-            @if (Model.CanIncludeShare)
-            {
-                <div class="form-check mb-3">
-                    <input class="form-check-input" asp-for="IncludeCompanyShare" />
-                    <label class="form-check-label" asp-for="IncludeCompanyShare"></label>
-                </div>
-            }
             <button type="submit" name="mode" value="validate" class="btn btn-outline-primary">@T["ValidateOnly"]</button>
             <button type="submit" name="mode" value="import" class="btn btn-primary">@T["ImportNow"]</button>
             <a class="btn btn-outline-secondary" asp-action="Index">@T["Cancel"]</a>
@@ -52,10 +45,6 @@
                 <div><span class="text-muted">@T["Updated"]</span> <span class="badge bg-primary fs-6">@r.Updated</span></div>
                 <div><span class="text-muted">@T["Skipped"]</span> <span class="badge bg-secondary fs-6">@r.Skipped</span></div>
                 <div><span class="text-muted">@T["ComponentValues"]</span> <span class="badge bg-info text-dark fs-6">@r.ComponentValues</span></div>
-                @if (Model.IncludeCompanyShare)
-                {
-                    <div><span class="text-muted">@T["ShareRows"]</span> <span class="badge bg-info text-dark fs-6">@r.ShareRows</span></div>
-                }
             </div>
 
             @if (r.Messages.Count > 0)

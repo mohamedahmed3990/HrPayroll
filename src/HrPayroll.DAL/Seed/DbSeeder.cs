@@ -50,7 +50,7 @@ public static class DbSeeder
     // Insured salary is an employee field (not a component) because it is excluded from gross.
     public static async Task SeedComponentsAsync(AppDbContext db)
     {
-        var E = ComponentKind.Earning; var D = ComponentKind.Deduction;
+        var E = ComponentKind.Earning; var D = ComponentKind.Deduction; var CC = ComponentKind.CompanyContribution;
         var F = ComponentSource.Fixed; var M = ComponentSource.Monthly; var C = ComponentSource.Calculated;
 
         var list = new (string Code, string Ar, string En, ComponentKind K, ComponentSource S, CalcType Ct, decimal Rate)[]
@@ -75,9 +75,13 @@ public static class DbSeeder
             ("loan_ded",            "خصم سلفة",                  "Loan deduction",          D, M, CalcType.None, 0),
             ("social_ins_emp",      "التامينات",                 "Social insurance",        D, C, CalcType.PercentOfInsuredSalary, 0.11m),
             ("family_ins",          "اشتراك تأمين عائلي",        "Family insurance",        D, M, CalcType.None, 0),
+            // Employer cost: insured salary x rate; not part of gross, deductions or net. The rate is editable on the Pay components page.
+            ("social_ins_company",  "حصة الشركة في التأمينات",   "Company social insurance share", CC, C, CalcType.PercentOfInsuredSalary, 0.1875m),
         };
 
         var existing = await db.PayComponents.IgnoreQueryFilters().Select(c => c.Code).ToListAsync();
+        // A component added to an existing database goes after everything already configured.
+        var nextOrder = existing.Count == 0 ? 0 : await db.PayComponents.IgnoreQueryFilters().MaxAsync(c => c.DisplayOrder);
         var order = 0;
         foreach (var c in list)
         {
@@ -86,7 +90,7 @@ public static class DbSeeder
             db.PayComponents.Add(new PayComponent
             {
                 Code = c.Code, NameAr = c.Ar, NameEn = c.En, Kind = c.K, Source = c.S,
-                CalcType = c.Ct, Rate = c.Rate, DisplayOrder = order,
+                CalcType = c.Ct, Rate = c.Rate, DisplayOrder = existing.Count == 0 ? order : ++nextOrder,
                 IncludedInGross = c.K == ComponentKind.Earning,
                 IsSystem = true
             });

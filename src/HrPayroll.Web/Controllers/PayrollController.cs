@@ -43,7 +43,8 @@ public class PayrollController : Controller
     [HttpGet, HasPermission(Permissions.PayrollView)]
     public async Task<IActionResult> Sheet(int id, int? branchId, string? search)
     {
-        var sheet = await _payroll.GetSheetAsync(id, branchId, search);
+        var companyShare = await _permissions.HasPermissionAsync(User, Permissions.CompanyShareView);
+        var sheet = await _payroll.GetSheetAsync(id, branchId, search, companyShare);
         if (sheet == null) return NotFound();
 
         return View(new PayrollSheetViewModel
@@ -62,7 +63,8 @@ public class PayrollController : Controller
     public async Task<IActionResult> Export(int id, int? branchId)
     {
         var sheet = await _payroll.GetSheetAsync(id, null, null);
-        var bytes = sheet == null ? null : await _payroll.BuildSheetExcelAsync(id, branchId);
+        var companyShare = await _permissions.HasPermissionAsync(User, Permissions.CompanyShareView);
+        var bytes = sheet == null ? null : await _payroll.BuildSheetExcelAsync(id, branchId, companyShare);
         if (sheet == null || bytes == null) return NotFound();
         return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             $"Payroll_{sheet.Period.Year}-{sheet.Period.Month:00}.xlsx");

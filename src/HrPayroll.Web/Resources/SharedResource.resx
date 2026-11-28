@@ -73,8 +73,7 @@
   <data name="Perm.Payroll.Approve" xml:space="preserve"><value>Approve payroll</value></data>
   <data name="Perm.Payroll.Lock" xml:space="preserve"><value>Lock payroll</value></data>
   <data name="Perm.Payroll.Unlock" xml:space="preserve"><value>Unlock payroll</value></data>
-  <data name="Perm.CompanyShare.View" xml:space="preserve"><value>View company insurance share</value></data>
-  <data name="Perm.CompanyShare.Edit" xml:space="preserve"><value>Edit company insurance share</value></data>
+  <data name="Perm.CompanyShare.View" xml:space="preserve"><value>View company contributions (employer cost)</value></data>
   <data name="Perm.Reports.View" xml:space="preserve"><value>View reports</value></data>
   <data name="Perm.Users.Manage" xml:space="preserve"><value>Manage users</value></data>
   <data name="Perm.Roles.Manage" xml:space="preserve"><value>Manage roles and permissions</value></data>
@@ -102,10 +101,6 @@
   <data name="Branches" xml:space="preserve"><value>Branches</value></data>
   <data name="NewBranch" xml:space="preserve"><value>New branch</value></data>
   <data name="EditBranch" xml:space="preserve"><value>Edit branch</value></data>
-  <data name="CompanyShare" xml:space="preserve"><value>Company insurance share</value></data>
-  <data name="CompanyShareHint" xml:space="preserve"><value>The company's share of social and medical insurance. Visible to administrators only.</value></data>
-  <data name="SocialInsShare" xml:space="preserve"><value>Company social insurance</value></data>
-  <data name="MedicalInsShare" xml:space="preserve"><value>Company medical insurance</value></data>
   <data name="Code" xml:space="preserve"><value>Code</value></data>
   <data name="CodeHint" xml:space="preserve"><value>Letters, digits, - and _. It cannot be changed after the employee is created.</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
@@ -121,6 +116,9 @@
   <data name="AllStatuses" xml:space="preserve"><value>All statuses</value></data>
   <data name="NoResults" xml:space="preserve"><value>No records found</value></data>
   <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="PagerShowing" xml:space="preserve"><value>Showing {0}–{1} of {2}</value></data>
+  <data name="PagerRowsPerPage" xml:space="preserve"><value>Rows per page</value></data>
+  <data name="PagerAll" xml:space="preserve"><value>All</value></data>
   <data name="Details" xml:space="preserve"><value>Details</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="ConfirmDelete" xml:space="preserve"><value>Delete this record? This cannot be undone.</value></data>
@@ -153,7 +151,6 @@
   <data name="ChooseFile" xml:space="preserve"><value>Excel file (.xlsx)</value></data>
   <data name="ImportDateHint" xml:space="preserve"><value>The imported pay values start on this date.</value></data>
   <data name="UpdateExisting" xml:space="preserve"><value>Update employees that already exist</value></data>
-  <data name="ImportCompanyShare" xml:space="preserve"><value>Also import the company insurance share (admin sheet)</value></data>
   <data name="ValidateOnly" xml:space="preserve"><value>Validate only</value></data>
   <data name="ImportNow" xml:space="preserve"><value>Import</value></data>
   <data name="ImportResult" xml:space="preserve"><value>Import result</value></data>
@@ -164,7 +161,6 @@
   <data name="Updated" xml:space="preserve"><value>Updated</value></data>
   <data name="Skipped" xml:space="preserve"><value>Skipped</value></data>
   <data name="ComponentValues" xml:space="preserve"><value>Pay values set</value></data>
-  <data name="ShareRows" xml:space="preserve"><value>Share rows</value></data>
   <data name="Row" xml:space="preserve"><value>Row</value></data>
   <data name="Level" xml:space="preserve"><value>Level</value></data>
   <data name="LevelError" xml:space="preserve"><value>Error</value></data>
@@ -180,9 +176,6 @@
   <data name="Imp_AmountInvalid" xml:space="preserve"><value>Invalid number in:</value></data>
   <data name="Imp_SignWarning" xml:space="preserve"><value>Unexpected sign, the absolute value was used:</value></data>
   <data name="Imp_ExistingSkipped" xml:space="preserve"><value>The employee already exists and was left unchanged:</value></data>
-  <data name="Imp_ShareSheetMissing" xml:space="preserve"><value>The company share sheet was not found in the file.</value></data>
-  <data name="Imp_ShareEmployeeUnknown" xml:space="preserve"><value>Share row refers to an unknown employee code:</value></data>
-  <data name="Imp_ShareRowNoCode" xml:space="preserve"><value>Row without a code ignored (for example a totals row).</value></data>
 
   <!-- Phase 3 errors -->
   <data name="Err_CodeFormat" xml:space="preserve"><value>The code may contain only letters, digits, - and _ (up to 20 characters)</value></data>
@@ -212,6 +205,10 @@
   <data name="RateHint" xml:space="preserve"><value>Entered as a percentage, for example 11 for 11%. Applies to future payroll runs.</value></data>
   <data name="Kind.Earning" xml:space="preserve"><value>Earning</value></data>
   <data name="Kind.Deduction" xml:space="preserve"><value>Deduction</value></data>
+  <data name="Kind.CompanyContribution" xml:space="preserve"><value>Company contribution</value></data>
+  <data name="CompanyContributions" xml:space="preserve"><value>Company contributions</value></data>
+  <data name="CompanyContributionsHint" xml:space="preserve"><value>Paid by the company, calculated from the insured salary. Not part of gross, deductions or net pay, and not shown to employees.</value></data>
+  <data name="Err_CompanyContributionCalculated" xml:space="preserve"><value>A company contribution must be calculated from the insured salary</value></data>
   <data name="Source.Fixed" xml:space="preserve"><value>Fixed per employee</value></data>
   <data name="Source.Monthly" xml:space="preserve"><value>Entered monthly</value></data>
   <data name="Source.Calculated" xml:space="preserve"><value>Calculated</value></data>
@@ -355,8 +352,7 @@
   <data name="ByBranch" xml:space="preserve"><value>By branch</value></data>
   <data name="ByEmployee" xml:space="preserve"><value>By employee</value></data>
   <data name="ReportProvisional" xml:space="preserve"><value>This month is not approved yet, so these figures can still change.</value></data>
-  <data name="CompanyCostNote" xml:space="preserve"><value>Company cost = gross pay (including allowances such as company-borne tax) + the company's social and medical insurance share in effect on the last day of the month.</value></data>
-  <data name="CompanyCostMissingShare" xml:space="preserve"><value>{0} employee(s) have no company insurance share recorded and are counted with zero.</value></data>
+  <data name="CompanyCostNote" xml:space="preserve"><value>Company cost = gross pay (including allowances such as company-borne tax) + the company contributions calculated by the payroll run (see Pay components).</value></data>
   <data name="ReportNoData" xml:space="preserve"><value>There is nothing to report for this selection.</value></data>
   <data name="ReportNoMonths" xml:space="preserve"><value>No month has been calculated yet. Calculate a month in the payroll run first.</value></data>
   <data name="AuditLog" xml:space="preserve"><value>Audit log</value></data>

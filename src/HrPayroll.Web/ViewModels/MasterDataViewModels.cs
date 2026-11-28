@@ -52,9 +52,10 @@ public class EmployeeFormViewModel
     public int? Id { get; set; }
     public bool IsCreate => Id == null;
 
-    [Required(ErrorMessage = "Err_Required"), StringLength(20)]
+    // Nullable on purpose: a non-nullable string is implicitly [Required] in MVC; blank = auto-generate.
+    [StringLength(20)]
     [Display(Name = "Code")]
-    public string Code { get; set; } = string.Empty;
+    public string? Code { get; set; }
 
     [Required(ErrorMessage = "Err_Required"), StringLength(200)]
     [Display(Name = "NameAr")]
@@ -83,7 +84,7 @@ public class EmployeeFormViewModel
 
     public EmployeeFormDto ToDto() => new()
     {
-        Id = Id, Code = Code, NameAr = NameAr, NameEn = NameEn, BranchId = BranchId ?? 0,
+        Id = Id, Code = Code ?? string.Empty, NameAr = NameAr, NameEn = NameEn, BranchId = BranchId ?? 0,
         HireDate = HireDate ?? DateTime.Today, InsuredSalary = InsuredSalary ?? 0m, IsActive = IsActive
     };
 
@@ -172,36 +173,6 @@ public class PayComponentFormViewModel
     };
 }
 
-// ---------- Company share ----------
-public class CompanyShareIndexViewModel
-{
-    public List<CompanyShareRowDto> Rows { get; set; } = new();
-    public string? Search { get; set; }
-    public bool CanEdit { get; set; }
-}
-
-public class CompanyShareFormViewModel
-{
-    public int EmployeeId { get; set; }
-    public string Code { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-    public bool CanEdit { get; set; }
-
-    [Required(ErrorMessage = "Err_Required"), DataType(DataType.Date)]
-    [Display(Name = "EffectiveFrom")]
-    public DateTime? EffectiveFrom { get; set; } = DateTime.Today;
-
-    [Required(ErrorMessage = "Err_Required"), Range(0, 100000000, ErrorMessage = "Err_NegativeAmount")]
-    [Display(Name = "SocialInsShare")]
-    public decimal? SocialInsShare { get; set; }
-
-    [Required(ErrorMessage = "Err_Required"), Range(0, 100000000, ErrorMessage = "Err_NegativeAmount")]
-    [Display(Name = "MedicalInsShare")]
-    public decimal? MedicalInsShare { get; set; }
-
-    public List<CompanyShareHistoryDto> History { get; set; } = new();
-}
-
 // ---------- Import ----------
 public class ImportViewModel
 {
@@ -212,9 +183,5 @@ public class ImportViewModel
     [Display(Name = "UpdateExisting")]
     public bool UpdateExisting { get; set; }
 
-    [Display(Name = "ImportCompanyShare")]
-    public bool IncludeCompanyShare { get; set; }
-
-    public bool CanIncludeShare { get; set; }
     public ImportReportDto? Report { get; set; }
 }

@@ -171,16 +171,12 @@ public class EmployeesController : Controller
     // ---------- Excel import ----------
 
     [HttpGet, HasPermission(Permissions.EmployeesEdit), HasPermission(Permissions.EmployeeComponentsEdit)]
-    public async Task<IActionResult> Import() =>
-        View(new ImportViewModel { CanIncludeShare = await _permissions.HasPermissionAsync(User, Permissions.CompanyShareEdit) });
+    public IActionResult Import() => View(new ImportViewModel());
 
     [HttpPost, HasPermission(Permissions.EmployeesEdit), HasPermission(Permissions.EmployeeComponentsEdit)]
     [RequestSizeLimit(MaxImportBytes)]
     public async Task<IActionResult> Import(ImportViewModel vm, IFormFile? file, string mode = "validate")
     {
-        vm.CanIncludeShare = await _permissions.HasPermissionAsync(User, Permissions.CompanyShareEdit);
-        // The company share is admin-only: the option is ignored for anyone without that permission.
-        if (!vm.CanIncludeShare) vm.IncludeCompanyShare = false;
         vm.Report = null;
 
         if (file == null || file.Length == 0 || file.Length > MaxImportBytes
@@ -201,8 +197,7 @@ public class EmployeesController : Controller
 
         vm.Report = await _import.ImportAsync(ms, new ImportOptionsDto
         {
-            EffectiveFrom = vm.EffectiveFrom.Value, UpdateExisting = vm.UpdateExisting,
-            IncludeCompanyShare = vm.IncludeCompanyShare, DryRun = mode != "import"
+            EffectiveFrom = vm.EffectiveFrom.Value, UpdateExisting = vm.UpdateExisting, DryRun = mode != "import"
         });
         if (vm.Report.FileUnreadable)
         {

@@ -26,7 +26,7 @@
         <section class="row g-4 mb-4">
             <div class="col-md-6">
                 <h2 class="h6 text-uppercase text-success">@T["Earnings"]</h2>
-                <table class="table table-sm payslip-table">
+                <table class="table table-sm payslip-table" data-paging="off">
                     <tbody>
                     @foreach (var l in Model.Earnings)
                     {
@@ -39,7 +39,7 @@
             </div>
             <div class="col-md-6">
                 <h2 class="h6 text-uppercase text-danger">@T["Deductions"]</h2>
-                <table class="table table-sm payslip-table">
+                <table class="table table-sm payslip-table" data-paging="off">
                     <tbody>
                     @foreach (var l in Model.Deductions)
                     {

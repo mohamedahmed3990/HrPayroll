@@ -106,7 +106,8 @@ public class PayComponentsController : Controller
         vm.KindOptions = new List<SelectListItem>
         {
             new(_t["Kind.Earning"].Value, ((int)ComponentKind.Earning).ToString(), vm.Kind == ComponentKind.Earning),
-            new(_t["Kind.Deduction"].Value, ((int)ComponentKind.Deduction).ToString(), vm.Kind == ComponentKind.Deduction)
+            new(_t["Kind.Deduction"].Value, ((int)ComponentKind.Deduction).ToString(), vm.Kind == ComponentKind.Deduction),
+            new(_t["Kind.CompanyContribution"].Value, ((int)ComponentKind.CompanyContribution).ToString(), vm.Kind == ComponentKind.CompanyContribution)
         };
         vm.SourceOptions = new List<SelectListItem>
         {

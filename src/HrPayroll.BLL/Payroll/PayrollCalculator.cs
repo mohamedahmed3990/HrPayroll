@@ -55,6 +55,7 @@ public static class PayrollRules
 /// The payroll rules, with no database and no clock. Same rules as the Excel payroll sheet:
 /// gross = all earnings; total deductions = all deductions; net = gross - total deductions;
 /// social insurance = round(insured salary x rate, 2).
+/// Company contributions are calculated the same way but never change gross, deductions or net.
 /// </summary>
 public class PayrollCalculator
 {

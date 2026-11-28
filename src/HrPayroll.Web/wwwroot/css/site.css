@@ -16,6 +16,18 @@ body { background: #f4f6f9; font-family: "Segoe UI", Tahoma, Arial, sans-serif; 
 .perm-matrix th, .perm-matrix td { white-space: nowrap; }
 .perm-matrix td:first-child { white-space: normal; }
 
+/* ---------- Tables: every column centred, client-side pagination (site.js) ---------- */
+/* !important so it also wins over Bootstrap's text-start / text-end utilities used in the views */
+.table > :not(caption) > * > th,
+.table > :not(caption) > * > td { text-align: center !important; vertical-align: middle; }
+.table input.form-control { text-align: center !important; }
+.table tr.pg-hidden { display: none; }
+.table-pager .pagination { margin-inline-start: .5rem; }
+@media print {
+    .table tr.pg-hidden { display: table-row !important; }   /* print every row, not just the current page */
+    .table-pager { display: none !important; }
+}
+
 /* Monthly variables grid: employee column stays visible while scrolling sideways */
 .monthly-grid .sticky-col { position: sticky; inset-inline-start: 0; background: #fff; z-index: 1; min-width: 220px; }
 .monthly-grid thead .sticky-col, .monthly-grid tfoot .sticky-col { background: var(--bs-table-bg, #f8f9fa); }

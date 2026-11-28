@@ -157,38 +157,30 @@ public class ReportTests
     // ---------- company cost ----------
 
     [Fact]
-    public async Task Company_cost_adds_the_insurance_share_in_effect_at_the_end_of_the_month()
+    public async Task Company_cost_is_gross_plus_the_calculated_company_contributions()
     {
         var e = await CreateAsync();
-        void Share(Employee emp, DateTime from, decimal social, decimal medical) =>
-            e.Db.EmployeeCompanyShares.Add(new EmployeeCompanyShare { EmployeeId = emp.Id, EffectiveFrom = from, SocialInsShare = social, MedicalInsShare = medical });
-        Share(e.A, new DateTime(2026, 1, 1), 1762.5m, 733m);
-        Share(e.A, new DateTime(2026, 11, 15), 1800m, 750m);     // starts in November: applies to all of November
-        Share(e.A, new DateTime(2026, 12, 1), 9999m, 9999m);     // starts in December: must not apply to November
-        Share(e.B, new DateTime(2026, 1, 1), 1762.5m, 926m);
-        await e.Db.SaveChangesAsync();                           // C has no share at all
-
         var report = (await e.Reports.CompanyCostAsync(e.PeriodId))!;
-        var byEmployee = report.Sections[1].Rows;
+        var byEmployee = report.Sections[1];
 
-        var a = byEmployee.Single(r => !r.IsTotal && (string)r.Cells[0]! == "A");
-        Assert.Equal(1800m, Num(a.Cells[4]));
-        Assert.Equal(750m, Num(a.Cells[5]));
-        Assert.Equal(5300m + 1800m + 750m, Num(a.Cells[6]));
+        // Code, Name, Branch, Gross, one column per company contribution, Total cost
+        Assert.Equal("Company social insurance share", byEmployee.Columns[4].Header);
+        var a = byEmployee.Rows.Single(r => !r.IsTotal && (string)r.Cells[0]! == "A");
+        Assert.Equal(1875m, Num(a.Cells[4]));                    // 10000 x 18.75%
+        Assert.Equal(5300m + 1875m, Num(a.Cells[5]));
+        var b = byEmployee.Rows.Single(r => !r.IsTotal && (string)r.Cells[0]! == "B");
+        Assert.Equal(3750m, Num(b.Cells[4]));                    // 20000 x 18.75%
+        var c = byEmployee.Rows.Single(r => !r.IsTotal && (string)r.Cells[0]! == "C");
+        Assert.Equal(0m, Num(c.Cells[4]));                       // no insured salary: no contribution
 
-        var c = byEmployee.Single(r => !r.IsTotal && (string)r.Cells[0]! == "C");
-        Assert.Equal(0m, Num(c.Cells[4]));
-        Assert.Contains(report.Notes, n => n.Resource == "CompanyCostMissingShare" && (int)n.Arg! == 1);
-
-        var total = byEmployee.Single(r => r.IsTotal);
-        Assert.Equal(19534.50m, Num(total.Cells[3]));                       // gross
-        Assert.Equal(1800m + 1762.5m, Num(total.Cells[4]));
-        Assert.Equal(750m + 926m, Num(total.Cells[5]));
-        Assert.Equal(19534.50m + 3562.5m + 1676m, Num(total.Cells[6]));     // total cost
+        var total = byEmployee.Rows.Single(r => r.IsTotal);
+        Assert.Equal(19534.50m, Num(total.Cells[3]));            // gross
+        Assert.Equal(5625m, Num(total.Cells[4]));
+        Assert.Equal(19534.50m + 5625m, Num(total.Cells[5]));    // total cost
 
         // the branch section agrees with the employee section
         var branchTotal = report.Sections[0].Rows.Single(r => r.IsTotal);
-        Assert.Equal(Num(total.Cells[6]), Num(branchTotal.Cells[5]));
+        Assert.Equal(Num(total.Cells[5]), Num(branchTotal.Cells[4]));
         Assert.Contains(report.Notes, n => n.Resource == "CompanyCostNote");
     }
 

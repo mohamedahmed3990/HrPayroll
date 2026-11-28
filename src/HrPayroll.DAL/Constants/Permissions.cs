@@ -21,8 +21,8 @@ public static class Permissions
     public const string PayrollLock = "Payroll.Lock";
     public const string PayrollUnlock = "Payroll.Unlock";
 
+    /// <summary>See the company contributions (employer cost) on the payroll sheet and in reports.</summary>
     public const string CompanyShareView = "CompanyShare.View";
-    public const string CompanyShareEdit = "CompanyShare.Edit";
 
     public const string ReportsView = "Reports.View";
     public const string UsersManage = "Users.Manage";
@@ -34,7 +34,7 @@ public static class Permissions
         MyPayslipsView, EmployeesView, EmployeesEdit, BranchesManage, EmployeeComponentsEdit,
         ComponentsManage, MonthlyInputsView, MonthlyInputsEdit,
         PayrollView, PayrollCalculate, PayrollApprove, PayrollLock, PayrollUnlock,
-        CompanyShareView, CompanyShareEdit, ReportsView, UsersManage, RolesManage, AuditView
+        CompanyShareView, ReportsView, UsersManage, RolesManage, AuditView
     };
 
     /// <summary>Default mapping used by the seeder. Admin gets everything.</summary>

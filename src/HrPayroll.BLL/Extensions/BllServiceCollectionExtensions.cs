@@ -17,7 +17,6 @@ public static class BllServiceCollectionExtensions
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IBranchService, BranchService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
-        services.AddScoped<ICompanyShareService, CompanyShareService>();
         services.AddScoped<IEmployeeImportService, EmployeeImportService>();
         services.AddScoped<IPayComponentService, PayComponentService>();
         services.AddScoped<IMonthlyInputService, MonthlyInputService>();

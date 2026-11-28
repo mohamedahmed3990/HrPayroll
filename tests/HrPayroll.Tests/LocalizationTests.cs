@@ -88,6 +88,21 @@ public class LocalizationTests
     }
 
     [Fact]
+    public void Texts_with_placeholders_are_never_printed_in_a_view_without_their_values()
+    {
+        // @T["Key"] in a view runs string.Format with no arguments: a text containing {0} then throws
+        // "Index (zero based) must be greater than or equal to zero..." and the whole page fails.
+        // Such texts must be printed as T["Key", value] or passed raw with T["Key"].Value.
+        var values = XDocument.Load(Path.Combine(Web, "Resources", "SharedResource.resx")).Root!.Elements("data")
+            .ToDictionary(e => e.Attribute("name")!.Value, e => e.Element("value")!.Value);
+        var withPlaceholders = values.Where(kv => Regex.IsMatch(kv.Value, @"\{\d+\}")).Select(kv => kv.Key).ToHashSet();
+
+        var bad = Matches(@"@T\[""([^""\]]+)""\](?!\.Value)", Source("src/HrPayroll.Web/Views", "*.cshtml"))
+            .Where(u => withPlaceholders.Contains(u.Key)).Select(u => $"{u.Key} (in {u.File})").Distinct().ToList();
+        Assert.True(bad.Count == 0, "Printed without their values: " + string.Join(", ", bad));
+    }
+
+    [Fact]
     public void Every_label_and_validation_message_in_view_models_exists()
     {
         var files = Source("src/HrPayroll.Web/ViewModels", "*.cs");

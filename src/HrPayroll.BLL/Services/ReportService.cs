@@ -52,7 +52,7 @@ public class ReportService : IReportService
         return report;
     }
 
-    public async Task<ReportDto?> ComponentSummaryAsync(int periodId)
+    public async Task<ReportDto?> ComponentSummaryAsync(int periodId, bool includeCompanyContributions = false)
     {
         var (report, slips) = await StartAsync(periodId, "Report.ComponentSummary");
         if (report == null) return null;
@@ -80,6 +80,9 @@ public class ReportService : IReportService
 
         report.Sections.Add(Build(ComponentKind.Earning, "Earnings", slips.Sum(s => s.Gross)));
         report.Sections.Add(Build(ComponentKind.Deduction, "Deductions", slips.Sum(s => s.TotalDeductions)));
+        var companyTotal = lines.Where(x => x.Line.Kind == ComponentKind.CompanyContribution).Sum(x => x.Line.Amount);
+        if (includeCompanyContributions && companyTotal != 0)
+            report.Sections.Add(Build(ComponentKind.CompanyContribution, "CompanyContributions", companyTotal));
         AddProvisionalNote(report);
         return report;
     }
@@ -116,50 +119,47 @@ public class ReportService : IReportService
         var (report, slips) = await StartAsync(periodId, "Report.CompanyCost");
         if (report == null) return null;
 
-        // The company's insurance share in effect on the last day of the month, like pay values in the payroll run
-        var refDate = PayrollRules.ReferenceDate(report.Year!.Value, report.Month!.Value);
-        var shares = (await _uow.Repository<EmployeeCompanyShare>().GetAllAsync()).GroupBy(s => s.EmployeeId)
-            .ToDictionary(g => g.Key, g => g.Where(s => s.EffectiveFrom.Date <= refDate).OrderByDescending(s => s.EffectiveFrom).FirstOrDefault());
+        // Company cost = gross + the company contributions calculated by the payroll run (one column per component, in configured order)
+        var contributions = slips.SelectMany(s => s.Lines).Where(l => l.Kind == ComponentKind.CompanyContribution)
+            .GroupBy(l => l.ComponentCode).OrderBy(g => g.Min(l => l.DisplayOrder))
+            .Select(g => (Code: g.Key, Name: NameHelper.Pick(g.First().NameAr, g.First().NameEn))).ToList();
 
-        var rows = slips.Select(s =>
-        {
-            var share = shares.GetValueOrDefault(s.EmployeeId);
-            return (Slip: s, Social: share?.SocialInsShare ?? 0m, Medical: share?.MedicalInsShare ?? 0m, HasShare: share != null);
-        }).OrderBy(x => x.Slip.EmployeeCode).ToList();
+        decimal Of(Payslip s, string code) => s.Lines.Where(l => l.ComponentCode == code).Sum(l => l.Amount);
+        decimal Cost(Payslip s) => s.Gross + contributions.Sum(c => Of(s, c.Code));
+        var ordered = slips.OrderBy(s => s.EmployeeCode).ToList();
 
-        var byBranch = new ReportSection
+        List<ReportColumn> ColumnsWith(params (string Key, bool Numeric)[] lead)
         {
-            Title = new Key("ByBranch"),
-            Columns = Columns(("Branch", false), ("Employees", true), ("Gross", true), ("SocialInsShare", true), ("MedicalInsShare", true), ("TotalCost", true))
-        };
-        foreach (var g in rows.GroupBy(r => r.Slip.BranchNameAr).OrderBy(g => g.Key))
+            var cols = Columns(lead);
+            cols.AddRange(contributions.Select(c => new ReportColumn { Header = c.Name, Numeric = true }));
+            cols.AddRange(Columns(("TotalCost", true)));
+            return cols;
+        }
+        object?[] Amounts(IEnumerable<Payslip> group) =>
+            contributions.Select(c => (object?)group.Sum(s => Of(s, c.Code))).Append(group.Sum(Cost)).ToArray();
+
+        var byBranch = new ReportSection { Title = new Key("ByBranch"), Columns = ColumnsWith(("Branch", false), ("Employees", true), ("Gross", true)) };
+        foreach (var g in ordered.GroupBy(s => s.BranchNameAr).OrderBy(g => g.Key))
         {
-            var first = g.First().Slip;
-            byBranch.Rows.Add(Row(NameHelper.Pick(first.BranchNameAr, first.BranchNameEn), g.Count(), g.Sum(r => r.Slip.Gross),
-                g.Sum(r => r.Social), g.Sum(r => r.Medical), g.Sum(r => r.Slip.Gross + r.Social + r.Medical)));
+            var first = g.First();
+            byBranch.Rows.Add(Row(new object?[] { NameHelper.Pick(first.BranchNameAr, first.BranchNameEn), g.Count(), g.Sum(s => s.Gross) }.Concat(Amounts(g)).ToArray()));
         }
 
-        var byEmployee = new ReportSection
-        {
-            Title = new Key("ByEmployee"),
-            Columns = Columns(("Code", false), ("Name", false), ("Branch", false), ("Gross", true), ("SocialInsShare", true), ("MedicalInsShare", true), ("TotalCost", true))
-        };
-        foreach (var r in rows)
-            byEmployee.Rows.Add(Row(r.Slip.EmployeeCode, NameHelper.Pick(r.Slip.EmployeeNameAr, r.Slip.EmployeeNameEn),
-                NameHelper.Pick(r.Slip.BranchNameAr, r.Slip.BranchNameEn), r.Slip.Gross, r.Social, r.Medical, r.Slip.Gross + r.Social + r.Medical));
+        var byEmployee = new ReportSection { Title = new Key("ByEmployee"), Columns = ColumnsWith(("Code", false), ("Name", false), ("Branch", false), ("Gross", true)) };
+        foreach (var s in ordered)
+            byEmployee.Rows.Add(Row(new object?[] { s.EmployeeCode, NameHelper.Pick(s.EmployeeNameAr, s.EmployeeNameEn),
+                NameHelper.Pick(s.BranchNameAr, s.BranchNameEn), s.Gross }.Concat(Amounts(new[] { s })).ToArray()));
 
-        if (rows.Count > 0)
+        if (ordered.Count > 0)
         {
-            var gross = rows.Sum(r => r.Slip.Gross); var soc = rows.Sum(r => r.Social); var med = rows.Sum(r => r.Medical);
-            byBranch.Rows.Add(Total(new Key("Total"), rows.Count, gross, soc, med, gross + soc + med));
-            byEmployee.Rows.Add(Total(new Key("Total"), null, null, gross, soc, med, gross + soc + med));
+            var gross = ordered.Sum(s => s.Gross);
+            byBranch.Rows.Add(Total(new object?[] { new Key("Total"), ordered.Count, gross }.Concat(Amounts(ordered)).ToArray()));
+            byEmployee.Rows.Add(Total(new object?[] { new Key("Total"), null, null, gross }.Concat(Amounts(ordered)).ToArray()));
         }
 
         report.Sections.Add(byBranch);
         report.Sections.Add(byEmployee);
         report.Notes.Add(new Key("CompanyCostNote"));
-        var missing = rows.Count(r => !r.HasShare);
-        if (missing > 0) report.Notes.Add(new Key("CompanyCostMissingShare", missing));
         AddProvisionalNote(report);
         return report;
     }

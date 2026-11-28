@@ -83,6 +83,22 @@ public class MasterDataServiceTests
         new() { Code = code, NameAr = "موظف", BranchId = branchId, HireDate = new DateTime(2022, 1, 1), InsuredSalary = insured };
 
     [Fact]
+    public async Task Employee_create_generates_code_when_blank()
+    {
+        using var w = new IdentityTestWorld();
+        var svc = w.Get<IEmployeeService>();
+        var branch = await w.BranchAsync("B");
+
+        var first = await svc.CreateAsync(Emp("", branch));
+        Assert.True(first.Succeeded);
+        Assert.Equal("0001", (await svc.GetForEditAsync(first.Value))!.Code);
+
+        Assert.True((await svc.CreateAsync(Emp("0041", branch))).Succeeded);   // manual codes still allowed
+        var next = await svc.CreateAsync(Emp("  ", branch));
+        Assert.Equal("0042", (await svc.GetForEditAsync(next.Value))!.Code);
+    }
+
+    [Fact]
     public async Task Employee_create_validates_every_field()
     {
         using var w = new IdentityTestWorld();
@@ -92,7 +108,7 @@ public class MasterDataServiceTests
 
         Assert.True((await svc.CreateAsync(Emp("E-1", branch))).Succeeded);
         Assert.Contains("Err_CodeExists", (await svc.CreateAsync(Emp("E-1", branch))).Errors);
-        foreach (var bad in new[] { "", "has space", "a/b", "waytoolongcode_waytoolongcode", "كود" })
+        foreach (var bad in new[] { "has space", "a/b", "waytoolongcode_waytoolongcode", "كود" })
             Assert.Contains("Err_CodeFormat", (await svc.CreateAsync(Emp(bad, branch))).Errors);
 
         Assert.Contains("Err_BranchInvalid", (await svc.CreateAsync(Emp("E-2", 99999))).Errors);
@@ -210,60 +226,5 @@ public class MasterDataServiceTests
         Assert.Contains("Err_NotFound", (await svc.SaveComponentsAsync(999, date, new() { [fixedComp.Id] = 1 })).Errors);
         Assert.Equal(0, await w.Db.EmployeeComponents.CountAsync());
         Assert.Equal(0, (await svc.SaveComponentsAsync(e.Id, date, new() { [fixedComp.Id] = 0 })).Value);   // zero with no history: nothing to record
-    }
-
-    // =====================================================================================
-    // Company insurance share
-    // =====================================================================================
-
-    [Fact]
-    public async Task Company_share_is_effective_dated_and_idempotent()
-    {
-        using var w = new IdentityTestWorld();
-        var svc = w.Get<ICompanyShareService>();
-        var e = await w.EmployeeAsync("E1");
-        var auditBefore = await w.Db.AuditLogs.CountAsync();
-
-        Assert.True((await svc.SaveAsync(e.Id, new DateTime(2026, 1, 1), 1762.5m, 733m)).Succeeded);
-        Assert.True((await svc.SaveAsync(e.Id, new DateTime(2026, 7, 1), 1900m, 800m)).Succeeded);
-
-        var edit = (await svc.GetForEditAsync(e.Id))!;
-        Assert.Equal(2, edit.History.Count);
-        Assert.Equal(new DateTime(2026, 7, 1), edit.History[0].EffectiveFrom);        // newest first
-
-        // same date: updated in place, no duplicate; identical values: nothing written, not even an audit entry
-        Assert.True((await svc.SaveAsync(e.Id, new DateTime(2026, 7, 1), 1950m, 800m)).Succeeded);
-        Assert.Equal(2, await w.Db.EmployeeCompanyShares.CountAsync());
-        var auditAfterEdit = await w.Db.AuditLogs.CountAsync();
-        Assert.True((await svc.SaveAsync(e.Id, new DateTime(2026, 7, 1), 1950m, 800m)).Succeeded);
-        Assert.Equal(auditAfterEdit, await w.Db.AuditLogs.CountAsync());
-        Assert.Equal(auditBefore + 3, auditAfterEdit);                                   // two creates + one correction
-    }
-
-    [Fact]
-    public async Task Company_share_overview_shows_the_current_values_and_validates_input()
-    {
-        using var w = new IdentityTestWorld();
-        var svc = w.Get<ICompanyShareService>();
-        var withShare = await w.EmployeeAsync("A1");
-        var without = await w.EmployeeAsync("B2");
-        await w.EmployeeAsync("OFF", active: false);
-
-        await svc.SaveAsync(withShare.Id, DateTime.Today.AddYears(-1), 100m, 50m);
-        await svc.SaveAsync(withShare.Id, DateTime.Today.AddYears(1), 999m, 999m);       // starts in the future: not "current" yet
-
-        var rows = await svc.GetOverviewAsync(null);
-        Assert.Equal(new[] { "A1", "B2" }, rows.Select(r => r.Code).ToArray());          // inactive employees are not listed
-        Assert.Equal(100m, rows.Single(r => r.Code == "A1").SocialInsShare);
-        Assert.Equal(0m, rows.Single(r => r.Code == "B2").SocialInsShare);
-        Assert.Null(rows.Single(r => r.Code == "B2").EffectiveFrom);
-        Assert.Single(await svc.GetOverviewAsync("B2"));
-
-        Assert.Contains("Err_NegativeAmount", (await svc.SaveAsync(without.Id, DateTime.Today, -1, 0)).Errors);
-        Assert.Contains("Err_NegativeAmount", (await svc.SaveAsync(without.Id, DateTime.Today, 0, -1)).Errors);
-        Assert.Contains("Err_DateRequired", (await svc.SaveAsync(without.Id, default, 1, 1)).Errors);
-        Assert.Contains("Err_NotFound", (await svc.SaveAsync(99999, DateTime.Today, 1, 1)).Errors);
-        Assert.Null(await svc.GetForEditAsync(99999));
-        Assert.Equal(0, await w.Db.EmployeeCompanyShares.CountAsync(s => s.EmployeeId == without.Id));
     }
 }

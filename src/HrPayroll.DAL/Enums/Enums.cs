@@ -1,6 +1,10 @@
 namespace HrPayroll.DAL.Enums;
 
-public enum ComponentKind { Earning = 1, Deduction = 2 }
+/// <summary>
+/// CompanyContribution is paid by the company on top of the salary (e.g. the company's social insurance share):
+/// it is calculated and stored on the payslip but is part of neither gross, deductions nor net, and employees do not see it.
+/// </summary>
+public enum ComponentKind { Earning = 1, Deduction = 2, CompanyContribution = 3 }
 
 /// <summary>Where the value of a component comes from.</summary>
 public enum ComponentSource

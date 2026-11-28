@@ -30,13 +30,6 @@ public interface IEmployeeService
     Task<OperationResult<int>> SaveComponentsAsync(int employeeId, DateTime effectiveFrom, Dictionary<int, decimal> amounts);
 }
 
-public interface ICompanyShareService
-{
-    Task<List<CompanyShareRowDto>> GetOverviewAsync(string? search);
-    Task<CompanyShareEditDto?> GetForEditAsync(int employeeId);
-    Task<OperationResult> SaveAsync(int employeeId, DateTime effectiveFrom, decimal social, decimal medical);
-}
-
 public interface IPayComponentService
 {
     Task<List<PayComponentDto>> GetAllAsync();

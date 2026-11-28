@@ -18,7 +18,6 @@ namespace HrPayroll.BLL.Services;
 public class EmployeeImportService : IEmployeeImportService
 {
     private static readonly string[] EmployeeHeaders = { "الكود", "اسم الموظف", "الفرع", "تاريخ التعيين", "الراتب التأميني" };
-    private static readonly string[] ShareHeaders = { "الكود", "حصة الشركة تأمينات اجتماعية", "حصة الشركة التأمين الطبي" };
 
     private readonly IUnitOfWork _uow;
     private readonly IAuditService _audit;
@@ -184,68 +183,15 @@ public class EmployeeImportService : IEmployeeImportService
                 }
             }
 
-            if (options.IncludeCompanyShare) await ImportShareAsync(wb, options, byCode, report);
-
             if (options.DryRun) return report;      // nothing is saved on a dry run
 
             await _uow.CommitAsync();                // one transaction for the whole file
             await _audit.LogAsync("Import", "Employee", null, newValues: new
             {
-                report.Created, report.Updated, report.Skipped, report.ComponentValues, report.ShareRows,
+                report.Created, report.Updated, report.Skipped, report.ComponentValues,
                 EffectiveFrom = options.EffectiveFrom.ToString("yyyy-MM-dd")
             });
             return report;
-        }
-    }
-
-    private async Task ImportShareAsync(XLWorkbook wb, ImportOptionsDto options, Dictionary<string, Employee> byCode, ImportReportDto report)
-    {
-        var sheet = FindSheet(wb, ShareHeaders, out var headers);
-        if (sheet == null)
-        {
-            report.Messages.Add(new ImportMessageDto { Row = 0, Key = "Imp_ShareSheetMissing" });
-            return;
-        }
-
-        var repo = _uow.Repository<EmployeeCompanyShare>();
-        var date = options.EffectiveFrom.Date;
-        var existing = (await repo.GetAllAsync()).ToDictionary(s => (s.EmployeeId, s.EffectiveFrom.Date));
-        var lastRow = sheet.LastRowUsed()?.RowNumber() ?? 1;
-
-        for (var r = 2; r <= lastRow; r++)
-        {
-            if (sheet.Row(r).IsEmpty()) continue;
-            var code = ReadCode(sheet.Cell(r, headers[NameHelper.Normalize("الكود")]));
-            if (string.IsNullOrEmpty(code))
-            {
-                // Totals rows and other lines without a code are not employees: note them, do not fail.
-                report.Messages.Add(new ImportMessageDto { Row = r, Key = "Imp_ShareRowNoCode" });
-                continue;
-            }
-            if (!byCode.TryGetValue(code, out var emp))
-            {
-                report.Messages.Add(new ImportMessageDto { Row = r, IsError = true, Key = "Imp_ShareEmployeeUnknown", Arg = code });
-                continue;
-            }
-
-            var social = ReadDecimal(sheet.Cell(r, headers[NameHelper.Normalize("حصة الشركة تأمينات اجتماعية")]), out var b1) ?? 0m;
-            var medical = ReadDecimal(sheet.Cell(r, headers[NameHelper.Normalize("حصة الشركة التأمين الطبي")]), out var b2) ?? 0m;
-            if (b1 || b2) { report.Messages.Add(new ImportMessageDto { Row = r, IsError = true, Key = "Imp_AmountInvalid", Arg = code }); continue; }
-            social = Math.Round(Math.Abs(social), 2);
-            medical = Math.Round(Math.Abs(medical), 2);
-
-            if (emp.Id != 0 && existing.TryGetValue((emp.Id, date), out var row))
-            {
-                if (row.SocialInsShare == social && row.MedicalInsShare == medical) continue;
-                row.SocialInsShare = social;
-                row.MedicalInsShare = medical;
-                repo.Update(row);
-            }
-            else
-            {
-                await repo.AddAsync(new EmployeeCompanyShare { Employee = emp, EffectiveFrom = date, SocialInsShare = social, MedicalInsShare = medical });
-            }
-            report.ShareRows++;
         }
     }
 }

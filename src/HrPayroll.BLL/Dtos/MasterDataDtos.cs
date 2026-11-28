@@ -94,36 +94,6 @@ public class EmployeeDetailsDto
     public List<ComponentHistoryRowDto> History { get; set; } = new();
 }
 
-// ---------- Company share (admin only) ----------
-public class CompanyShareRowDto
-{
-    public int EmployeeId { get; set; }
-    public string Code { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-    public string BranchName { get; set; } = string.Empty;
-    public decimal SocialInsShare { get; set; }
-    public decimal MedicalInsShare { get; set; }
-    public DateTime? EffectiveFrom { get; set; }
-}
-
-public class CompanyShareHistoryDto
-{
-    public DateTime EffectiveFrom { get; set; }
-    public decimal SocialInsShare { get; set; }
-    public decimal MedicalInsShare { get; set; }
-    public string? ChangedBy { get; set; }
-}
-
-public class CompanyShareEditDto
-{
-    public int EmployeeId { get; set; }
-    public string Code { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-    public decimal SocialInsShare { get; set; }
-    public decimal MedicalInsShare { get; set; }
-    public List<CompanyShareHistoryDto> History { get; set; } = new();
-}
-
 // ---------- Excel import ----------
 public class ImportOptionsDto
 {
@@ -131,7 +101,6 @@ public class ImportOptionsDto
     public DateTime EffectiveFrom { get; set; } = DateTime.Today;
     /// <summary>When false, employees that already exist are left untouched and reported as skipped.</summary>
     public bool UpdateExisting { get; set; }
-    public bool IncludeCompanyShare { get; set; }
     /// <summary>Validate and report without saving anything.</summary>
     public bool DryRun { get; set; } = true;
 }
@@ -153,7 +122,6 @@ public class ImportReportDto
     public int Updated { get; set; }
     public int Skipped { get; set; }
     public int ComponentValues { get; set; }
-    public int ShareRows { get; set; }
     public List<ImportMessageDto> Messages { get; set; } = new();
     public int ErrorCount => Messages.Count(m => m.IsError);
 }

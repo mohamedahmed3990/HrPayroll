@@ -73,8 +73,7 @@
   <data name="Perm.Payroll.Approve" xml:space="preserve"><value>اعتماد الرواتب</value></data>
   <data name="Perm.Payroll.Lock" xml:space="preserve"><value>قفل الرواتب</value></data>
   <data name="Perm.Payroll.Unlock" xml:space="preserve"><value>فتح الرواتب المقفلة</value></data>
-  <data name="Perm.CompanyShare.View" xml:space="preserve"><value>عرض حصة الشركة في التأمينات</value></data>
-  <data name="Perm.CompanyShare.Edit" xml:space="preserve"><value>تعديل حصة الشركة في التأمينات</value></data>
+  <data name="Perm.CompanyShare.View" xml:space="preserve"><value>عرض حصة الشركة (تكلفة صاحب العمل)</value></data>
   <data name="Perm.Reports.View" xml:space="preserve"><value>عرض التقارير</value></data>
   <data name="Perm.Users.Manage" xml:space="preserve"><value>إدارة المستخدمين</value></data>
   <data name="Perm.Roles.Manage" xml:space="preserve"><value>إدارة الأدوار والصلاحيات</value></data>
@@ -102,10 +101,6 @@
   <data name="Branches" xml:space="preserve"><value>الفروع</value></data>
   <data name="NewBranch" xml:space="preserve"><value>فرع جديد</value></data>
   <data name="EditBranch" xml:space="preserve"><value>تعديل الفرع</value></data>
-  <data name="CompanyShare" xml:space="preserve"><value>حصة الشركة في التأمينات</value></data>
-  <data name="CompanyShareHint" xml:space="preserve"><value>حصة الشركة في التأمينات الاجتماعية والطبية. ظاهرة للمسؤولين فقط.</value></data>
-  <data name="SocialInsShare" xml:space="preserve"><value>حصة الشركة تأمينات اجتماعية</value></data>
-  <data name="MedicalInsShare" xml:space="preserve"><value>حصة الشركة التأمين الطبي</value></data>
   <data name="Code" xml:space="preserve"><value>الكود</value></data>
   <data name="CodeHint" xml:space="preserve"><value>حروف وأرقام و - و _ . لا يمكن تغييره بعد إنشاء الموظف.</value></data>
   <data name="Name" xml:space="preserve"><value>الاسم</value></data>
@@ -121,6 +116,9 @@
   <data name="AllStatuses" xml:space="preserve"><value>كل الحالات</value></data>
   <data name="NoResults" xml:space="preserve"><value>لا توجد سجلات</value></data>
   <data name="Total" xml:space="preserve"><value>الإجمالي</value></data>
+  <data name="PagerShowing" xml:space="preserve"><value>عرض {0}–{1} من {2}</value></data>
+  <data name="PagerRowsPerPage" xml:space="preserve"><value>عدد الصفوف في الصفحة</value></data>
+  <data name="PagerAll" xml:space="preserve"><value>الكل</value></data>
   <data name="Details" xml:space="preserve"><value>التفاصيل</value></data>
   <data name="Delete" xml:space="preserve"><value>حذف</value></data>
   <data name="ConfirmDelete" xml:space="preserve"><value>هل تريد حذف هذا السجل؟ لا يمكن التراجع عن ذلك.</value></data>
@@ -153,7 +151,6 @@
   <data name="ChooseFile" xml:space="preserve"><value>ملف Excel (.xlsx)</value></data>
   <data name="ImportDateHint" xml:space="preserve"><value>تبدأ قيم الراتب المستوردة من هذا التاريخ.</value></data>
   <data name="UpdateExisting" xml:space="preserve"><value>تحديث الموظفين الموجودين بالفعل</value></data>
-  <data name="ImportCompanyShare" xml:space="preserve"><value>استيراد حصة الشركة في التأمينات أيضًا (شيت الأدمن)</value></data>
   <data name="ValidateOnly" xml:space="preserve"><value>تحقق فقط</value></data>
   <data name="ImportNow" xml:space="preserve"><value>استيراد</value></data>
   <data name="ImportResult" xml:space="preserve"><value>نتيجة الاستيراد</value></data>
@@ -164,7 +161,6 @@
   <data name="Updated" xml:space="preserve"><value>تم تحديثهم</value></data>
   <data name="Skipped" xml:space="preserve"><value>تم تخطيهم</value></data>
   <data name="ComponentValues" xml:space="preserve"><value>قيم الراتب المسجلة</value></data>
-  <data name="ShareRows" xml:space="preserve"><value>صفوف الحصة</value></data>
   <data name="Row" xml:space="preserve"><value>الصف</value></data>
   <data name="Level" xml:space="preserve"><value>المستوى</value></data>
   <data name="LevelError" xml:space="preserve"><value>خطأ</value></data>
@@ -180,9 +176,6 @@
   <data name="Imp_AmountInvalid" xml:space="preserve"><value>رقم غير صالح في:</value></data>
   <data name="Imp_SignWarning" xml:space="preserve"><value>إشارة غير متوقعة، تم استخدام القيمة المطلقة:</value></data>
   <data name="Imp_ExistingSkipped" xml:space="preserve"><value>الموظف موجود بالفعل وتم تركه بدون تغيير:</value></data>
-  <data name="Imp_ShareSheetMissing" xml:space="preserve"><value>لم يتم العثور على شيت حصة الشركة في الملف.</value></data>
-  <data name="Imp_ShareEmployeeUnknown" xml:space="preserve"><value>صف الحصة يشير إلى كود موظف غير معروف:</value></data>
-  <data name="Imp_ShareRowNoCode" xml:space="preserve"><value>تم تجاهل صف بدون كود (مثل صف الإجمالي).</value></data>
 
   <!-- Phase 3 errors -->
   <data name="Err_CodeFormat" xml:space="preserve"><value>الكود يقبل حروفًا وأرقامًا و - و _ فقط (حتى 20 حرفًا)</value></data>
@@ -212,6 +205,10 @@
   <data name="RateHint" xml:space="preserve"><value>تُدخل كنسبة مئوية، مثل 11 لـ 11%. تسري على المسيرات القادمة.</value></data>
   <data name="Kind.Earning" xml:space="preserve"><value>مستحق</value></data>
   <data name="Kind.Deduction" xml:space="preserve"><value>خصم</value></data>
+  <data name="Kind.CompanyContribution" xml:space="preserve"><value>حصة الشركة</value></data>
+  <data name="CompanyContributions" xml:space="preserve"><value>حصة الشركة</value></data>
+  <data name="CompanyContributionsHint" xml:space="preserve"><value>تتحملها الشركة وتُحسب من الراتب التأميني. لا تدخل في إجمالي المستحق أو الخصومات أو صافي الراتب، ولا تظهر للموظف.</value></data>
+  <data name="Err_CompanyContributionCalculated" xml:space="preserve"><value>حصة الشركة يجب أن تكون محسوبة من الراتب التأميني</value></data>
   <data name="Source.Fixed" xml:space="preserve"><value>ثابت لكل موظف</value></data>
   <data name="Source.Monthly" xml:space="preserve"><value>يُدخل شهريًا</value></data>
   <data name="Source.Calculated" xml:space="preserve"><value>محسوب</value></data>
@@ -355,8 +352,7 @@
   <data name="ByBranch" xml:space="preserve"><value>حسب الفرع</value></data>
   <data name="ByEmployee" xml:space="preserve"><value>حسب الموظف</value></data>
   <data name="ReportProvisional" xml:space="preserve"><value>هذا الشهر لم يُعتمد بعد، لذلك قد تتغير هذه الأرقام.</value></data>
-  <data name="CompanyCostNote" xml:space="preserve"><value>تكلفة الشركة = إجمالي المستحق (شاملًا البدلات مثل تحمل الشركة) + حصة الشركة في التأمينات الاجتماعية والطبية السارية في آخر يوم من الشهر.</value></data>
-  <data name="CompanyCostMissingShare" xml:space="preserve"><value>{0} موظف ليست لديهم حصة تأمينات مسجلة وتم احتسابهم بصفر.</value></data>
+  <data name="CompanyCostNote" xml:space="preserve"><value>تكلفة الشركة = إجمالي المستحق (شاملًا البدلات مثل تحمل الشركة) + حصة الشركة المحسوبة في المسير (راجع مكونات الراتب).</value></data>
   <data name="ReportNoData" xml:space="preserve"><value>لا توجد بيانات لهذا الاختيار.</value></data>
   <data name="ReportNoMonths" xml:space="preserve"><value>لم يتم احتساب أي شهر بعد. احتسب شهرًا من شاشة مسير الرواتب أولًا.</value></data>
   <data name="AuditLog" xml:space="preserve"><value>سجل التدقيق</value></data>

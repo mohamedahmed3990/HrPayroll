@@ -12,9 +12,10 @@ public interface IReportService
     /// <summary>Months that have payslips, newest first.</summary>
     Task<List<ReportPeriodOption>> GetPeriodOptionsAsync();
     Task<ReportDto?> BranchSummaryAsync(int periodId);
-    Task<ReportDto?> ComponentSummaryAsync(int periodId);
+    /// <param name="includeCompanyContributions">Adds the company contributions section (needs CompanyShare.View).</param>
+    Task<ReportDto?> ComponentSummaryAsync(int periodId, bool includeCompanyContributions = false);
     Task<ReportDto> MonthlyTrendAsync(int year);
-    /// <summary>Gross pay plus the company's insurance share, per branch and per employee.</summary>
+    /// <summary>Gross pay plus the company contributions (Pay components), per branch and per employee.</summary>
     Task<ReportDto?> CompanyCostAsync(int periodId);
     /// <summary>Years that have at least one payslip, newest first.</summary>
     Task<List<int>> GetYearsAsync();

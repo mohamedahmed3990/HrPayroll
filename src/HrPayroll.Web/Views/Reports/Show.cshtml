@@ -86,7 +86,7 @@ else
                     <tbody>
                     @foreach (var row in section.Rows)
                     {
-                        <tr class="@(row.IsTotal ? "table-light fw-bold" : "")">
+                        <tr class="@(row.IsTotal ? "table-light fw-bold" : "")" data-pin="@(row.IsTotal ? "" : null)">
                             @for (var i = 0; i < row.Cells.Count; i++)
                             {
                                 var numeric = i < section.Columns.Count && section.Columns[i].Numeric;

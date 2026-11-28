@@ -76,6 +76,7 @@ public class PayComponentService : IPayComponentService
         if (!CodePattern.IsMatch(code)) errors.Add("Err_ComponentCodeFormat");
         else if (all.Any(c => c.Code == code)) errors.Add("Err_ComponentCodeExists");
         errors.AddRange(ValidateNames(dto, all, selfId: null));
+        errors.AddRange(ValidateKind(dto.Kind, dto.Source));
         errors.AddRange(ValidateCalculation(dto.Source, dto.CalcType, dto.RatePercent, out var calc, out var rate));
         if (errors.Count > 0) return OperationResult<int>.Fail(errors.Distinct().ToArray());
 
@@ -108,6 +109,7 @@ public class PayComponentService : IPayComponentService
 
         var errors = new List<string>();
         errors.AddRange(ValidateNames(dto, all, comp.Id));
+        errors.AddRange(ValidateKind(kind, source));
         errors.AddRange(ValidateCalculation(source, calcType, dto.RatePercent, out var calc, out var rate));
         if (errors.Count > 0) return OperationResult.Fail(errors.Distinct().ToArray());
 
@@ -198,6 +200,14 @@ public class PayComponentService : IPayComponentService
                 yield break;
             }
         }
+    }
+
+    /// <summary>A company contribution is always derived from the insured salary, never entered per employee or per month.</summary>
+    private static IEnumerable<string> ValidateKind(ComponentKind kind, ComponentSource source)
+    {
+        if (!Enum.IsDefined(kind)) yield return "Err_Required";
+        else if (kind == ComponentKind.CompanyContribution && source != ComponentSource.Calculated)
+            yield return "Err_CompanyContributionCalculated";
     }
 
     /// <summary>Calculated components need a calculation and a rate (entered as a percentage); others have neither.</summary>

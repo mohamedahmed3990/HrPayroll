@@ -10,7 +10,8 @@ namespace HrPayroll.BLL.Services.Interfaces;
 public interface IPayrollService
 {
     Task<List<PayrollPeriodListItemDto>> GetPeriodsAsync();
-    Task<PayrollSheetDto?> GetSheetAsync(int periodId, int? branchId, string? search);
+    /// <param name="includeCompanyContributions">Company contribution columns (employer cost) are shown only to users allowed to see the company share.</param>
+    Task<PayrollSheetDto?> GetSheetAsync(int periodId, int? branchId, string? search, bool includeCompanyContributions = false);
 
     /// <summary>Open or Calculated months only. Recalculating updates the payslips in place.</summary>
     Task<OperationResult<CalculationResultDto>> CalculateAsync(int periodId);
@@ -24,5 +25,5 @@ public interface IPayrollService
     Task<OperationResult> UnlockAsync(int periodId, string reason);
 
     /// <summary>The payroll sheet as an Excel file laid out like the old "مسير الرواتب" sheet.</summary>
-    Task<byte[]?> BuildSheetExcelAsync(int periodId, int? branchId);
+    Task<byte[]?> BuildSheetExcelAsync(int periodId, int? branchId, bool includeCompanyContributions = false);
 }

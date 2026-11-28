@@ -13,7 +13,7 @@
                     <label class="form-label" asp-for="Code"></label>
                     @if (Model.IsCreate)
                     {
-                        <input class="form-control" asp-for="Code" dir="ltr" autofocus />
+                        <input class="form-control" asp-for="Code" dir="ltr" autofocus placeholder="Auto" />
                         <div class="form-text">@T["CodeHint"]</div>
                     }
                     else

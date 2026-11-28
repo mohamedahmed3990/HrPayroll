@@ -13,7 +13,7 @@ namespace HrPayroll.Web.Controllers;
 
 /// <summary>
 /// Management reports. Every report can be exported to Excel with ?format=xlsx.
-/// The company cost report adds the company's insurance share, so it also needs CompanyShare.View.
+/// The company cost report adds the company contributions (employer cost), so it also needs CompanyShare.View.
 /// </summary>
 [HasPermission(Permissions.ReportsView)]
 public class ReportsController : Controller
@@ -38,8 +38,11 @@ public class ReportsController : Controller
         ByMonth(nameof(BranchSummary), periodId, format, _reports.BranchSummaryAsync);
 
     [HttpGet]
-    public Task<IActionResult> ComponentSummary(int? periodId, string? format) =>
-        ByMonth(nameof(ComponentSummary), periodId, format, _reports.ComponentSummaryAsync);
+    public async Task<IActionResult> ComponentSummary(int? periodId, string? format)
+    {
+        var companyShare = await _permissions.HasPermissionAsync(User, Permissions.CompanyShareView);
+        return await ByMonth(nameof(ComponentSummary), periodId, format, id => _reports.ComponentSummaryAsync(id, companyShare));
+    }
 
     [HttpGet, HasPermission(Permissions.CompanyShareView)]
     public Task<IActionResult> CompanyCost(int? periodId, string? format) =>

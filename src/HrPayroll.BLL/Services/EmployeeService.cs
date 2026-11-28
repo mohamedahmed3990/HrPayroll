@@ -104,6 +104,7 @@ public class EmployeeService : IEmployeeService
     public async Task<OperationResult<int>> CreateAsync(EmployeeFormDto dto)
     {
         var code = dto.Code?.Trim() ?? string.Empty;
+        if (code.Length == 0) code = await _uow.Employees.GenerateNextCodeAsync();   // auto-generated when left blank
         var check = await ValidateAsync(dto, code, existing: null);
         if (!check.Succeeded) return OperationResult<int>.Fail(check.Errors.ToArray());
 

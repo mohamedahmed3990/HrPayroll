@@ -95,6 +95,22 @@ public class PayrollCalculatorTests
     }
 
     [Fact]
+    public void Company_contribution_is_calculated_from_insured_salary_but_does_not_change_the_pay()
+    {
+        var company = new ComponentDef(10, "social_ins_company", "حصة الشركة في التأمينات", "Company social insurance share",
+            ComponentKind.CompanyContribution, ComponentSource.Calculated, CalcType.PercentOfInsuredSalary, 0.1875m, 10);
+        var e = Emp(16700, fixedAmounts: new() { [1] = 5000 });
+
+        var without = new PayrollCalculator().Calculate(e, All);
+        var with = new PayrollCalculator().Calculate(e, All.Append(company).ToList());
+
+        Assert.Equal(3131.25m, with.Lines.Single(l => l.Component.Code == "social_ins_company").Amount);   // 16700 x 18.75%
+        Assert.Equal(without.Gross, with.Gross);
+        Assert.Equal(without.TotalDeductions, with.TotalDeductions);
+        Assert.Equal(without.Net, with.Net);
+    }
+
+    [Fact]
     public void Calculated_component_without_a_calculation_type_gives_nothing()
     {
         var odd = new ComponentDef(9, "odd", "x", "x", ComponentKind.Deduction, ComponentSource.Calculated, CalcType.None, 0.5m, 9);

@@ -6,6 +6,7 @@
     ViewData["Title"] = $"{T["PayrollRun"].Value} - {T["Month." + p.Month].Value} {p.Year}";
     var earnings = s.Columns.Where(c => c.Kind == ComponentKind.Earning).ToList();
     var deductions = s.Columns.Where(c => c.Kind == ComponentKind.Deduction).ToList();
+    var company = s.Columns.Where(c => c.Kind == ComponentKind.CompanyContribution).ToList();   // employer cost, after net
     var confirmCalc = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(T["ConfirmRecalculate"].Value);
     var confirmApprove = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(T["ConfirmApprove"].Value);
     var confirmLock = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(T["ConfirmLock"].Value);
@@ -109,6 +110,7 @@ else
                         @foreach (var c in deductions) { <th class="text-end">@c.Name</th> }
                         <th class="text-end table-danger">@T["TotalDeductions"]</th>
                         <th class="text-end table-primary">@T["Net"]</th>
+                        @foreach (var c in company) { <th class="text-end table-warning">@c.Name</th> }
                         <th>@T["Warnings"]</th>
                     </tr>
                 </thead>
@@ -126,6 +128,7 @@ else
                         @foreach (var c in deductions) { <td class="text-end text-danger">@(r.Amounts.TryGetValue(c.Code, out var a) ? Neg(a) : "")</td> }
                         <td class="text-end fw-semibold text-danger">@Neg(r.TotalDeductions)</td>
                         <td class="text-end fw-bold @(r.Net < 0 ? "text-danger" : "")">@(r.Net < 0 ? "-" + Money(-r.Net) : Money(r.Net))</td>
+                        @foreach (var c in company) { <td class="text-end text-muted">@(r.Amounts.TryGetValue(c.Code, out var a) ? Money(a) : "")</td> }
                         <td>
                             @foreach (var w in r.Warnings)
                             {
@@ -136,7 +139,7 @@ else
                 }
                 @if (s.Rows.Count == 0)
                 {
-                    <tr><td colspan="@(earnings.Count + deductions.Count + 6)" class="text-center text-muted py-4">@T["NoResults"]</td></tr>
+                    <tr><td colspan="@(earnings.Count + deductions.Count + company.Count + 6)" class="text-center text-muted py-4">@T["NoResults"]</td></tr>
                 }
                 </tbody>
                 @if (s.Rows.Count > 0)
@@ -150,6 +153,7 @@ else
                             @foreach (var c in deductions) { <td class="text-end text-danger">@Neg(s.ColumnTotals.GetValueOrDefault(c.Code))</td> }
                             <td class="text-end text-danger">@Neg(s.TotalDeductions)</td>
                             <td class="text-end @(s.TotalNet < 0 ? "text-danger" : "")">@(s.TotalNet < 0 ? "-" + Money(-s.TotalNet) : Money(s.TotalNet))</td>
+                            @foreach (var c in company) { <td class="text-end">@Money(s.ColumnTotals.GetValueOrDefault(c.Code))</td> }
                             <td></td>
                         </tr>
                     </tfoot>

@@ -233,7 +233,7 @@ public class ImportTests
         await using var fs = new FileStream(RealFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         var report = await svc.ImportAsync(fs, new ImportOptionsDto
         {
-            EffectiveFrom = new DateTime(2026, 11, 1), DryRun = false, IncludeCompanyShare = true
+            EffectiveFrom = new DateTime(2026, 11, 1), DryRun = false
         });
 
         var errors = report.Messages.Where(m => m.IsError).Select(m => $"row {m.Row}: {m.Key} [{m.Arg}]").ToList();
@@ -252,10 +252,5 @@ public class ImportTests
         Assert.Equal(100m, Amount("takaful_fund"));
         Assert.Equal(650m, Amount("medical_ins"));
         Assert.Equal(2291.66m, Amount("income_tax"));
-
-        Assert.Equal(12, report.ShareRows);
-        var share = await db.EmployeeCompanyShares.Include(s => s.Employee).SingleAsync(s => s.Employee.Code == "40049");
-        Assert.Equal(1762.5m, share.SocialInsShare);
-        Assert.Equal(926m, share.MedicalInsShare);
     }
 }

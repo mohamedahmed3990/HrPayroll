@@ -55,7 +55,6 @@ internal sealed class IdentityTestWorld : IDisposable
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IBranchService, BranchService>();
-        services.AddScoped<ICompanyShareService, CompanyShareService>();
         services.AddScoped<IAccountService, AccountService>();
 
         Provider = services.BuildServiceProvider();

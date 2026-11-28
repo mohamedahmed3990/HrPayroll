@@ -41,7 +41,7 @@ public class PayComponentTests
         Assert.Equal("phone_allowance", order[6]);   // last of the 7 seeded earnings
         Assert.Equal("bonus", order[7]);             // new one right after them
         Assert.Equal("buffet_ded", order[8]);        // deductions moved down
-        Assert.Equal(Enumerable.Range(1, 21), await db.PayComponents.OrderBy(c => c.DisplayOrder).Select(c => c.DisplayOrder).ToListAsync());
+        Assert.Equal(Enumerable.Range(1, 22), await db.PayComponents.OrderBy(c => c.DisplayOrder).Select(c => c.DisplayOrder).ToListAsync());
     }
 
     [Fact]
@@ -165,7 +165,8 @@ public class PayComponentTests
         Assert.Equal(ComponentKind.Deduction, c.Kind);
         Assert.False(c.IncludedInGross);
         var order = await OrderAsync(db);
-        Assert.Equal("bonus", order[^1]);              // moved to the end of the deductions
+        Assert.Equal("bonus", order[^2]);              // moved to the end of the deductions
+        Assert.Equal("social_ins_company", order[^1]); // company contributions stay last
 
         // give it data, then try to change its kind again
         var emp = new Employee { Code = "1", NameAr = "a", BranchId = (await db.Branches.FirstAsync()).Id, HireDate = DateTime.Today };
@@ -284,7 +285,7 @@ public class PayComponentTests
         order = await OrderAsync(db);
         Assert.Equal("phone_allowance", order[5]);
         Assert.Equal("travel_allowance", order[6]);
-        Assert.Equal(Enumerable.Range(1, 20), await db.PayComponents.OrderBy(c => c.DisplayOrder).Select(c => c.DisplayOrder).ToListAsync());
+        Assert.Equal(Enumerable.Range(1, 21), await db.PayComponents.OrderBy(c => c.DisplayOrder).Select(c => c.DisplayOrder).ToListAsync());
     }
 
     [Fact]
@@ -293,7 +294,7 @@ public class PayComponentTests
         var (_, _, svc) = await CreateAsync();
         var list = await svc.GetAllAsync();
 
-        Assert.Equal(20, list.Count);
+        Assert.Equal(21, list.Count);
         var first = list.First(c => c.Kind == ComponentKind.Earning);
         Assert.False(first.CanMoveUp);
         Assert.True(first.CanMoveDown);
@@ -302,5 +303,20 @@ public class PayComponentTests
         Assert.False(lastDeduction.CanMoveDown);
         Assert.All(list, c => Assert.False(c.CanDelete));   // all seeded ones are system components
         Assert.Equal(11m, list.Single(c => c.Code == "social_ins_emp").RatePercent);
+
+        var company = list.Single(c => c.Code == "social_ins_company");
+        Assert.Equal(ComponentKind.CompanyContribution, company.Kind);
+        Assert.Equal(ComponentSource.Calculated, company.Source);
+        Assert.Equal(18.75m, company.RatePercent);
+        Assert.True(company.IsSystem);
+    }
+
+    [Fact]
+    public async Task Company_contribution_must_be_calculated()
+    {
+        var (_, _, svc) = await CreateAsync();
+        var result = await svc.CreateAsync(Bonus("company_medical", "حصة الشركة طبي", "Company medical share",
+            ComponentKind.CompanyContribution, ComponentSource.Fixed));
+        Assert.Contains("Err_CompanyContributionCalculated", result.Errors);
     }
 }

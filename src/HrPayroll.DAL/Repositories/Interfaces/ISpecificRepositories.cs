@@ -12,6 +12,7 @@ public interface IEmployeeRepository : IGenericRepository<Employee>
     /// <summary>Employee with Branch and fixed components (and each component definition).</summary>
     Task<Employee?> GetWithComponentsAsync(int id);
     Task<bool> CodeExistsAsync(string code, int? excludeId = null);
+    Task<string> GenerateNextCodeAsync();
     /// <summary>Active employees, used when building a payroll period.</summary>
     Task<List<Employee>> GetActiveWithComponentsAsync();
     /// <summary>Unpaged search (code or name) with the branch loaded, ordered by code.</summary>

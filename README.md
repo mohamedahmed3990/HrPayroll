@@ -70,7 +70,7 @@ End-to-end scripts run the real application over HTTP against a **throwaway data
 your own database is never touched). They need Git Bash, `curl`, `sqlcmd`, SQL Server Express and port 5099 free:
 
 ```bash
-bash tests/e2e/phase3.sh   # employees, branches, pay components, company share, Excel import   (82 checks)
+bash tests/e2e/phase3.sh   # employees, branches, pay components, Excel import   (82 checks)
 bash tests/e2e/phase4.sh   # pay component configuration                                        (66)
 bash tests/e2e/phase5.sh   # monthly variables and Excel                                         (78)
 bash tests/e2e/phase6.sh   # payroll run, approval, lock                                         (87)
