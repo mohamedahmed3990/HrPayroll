@@ -1,0 +1,42 @@
+@using HrPayroll.DAL.Enums
+@model HrPayroll.Web.ViewModels.PayrollIndexViewModel
+@{ ViewData["Title"] = T["PayrollRun"].Value; }
+<h1 class="h3 mb-1">@T["PayrollRun"]</h1>
+<p class="text-muted">@T["PayrollRunIntro"]</p>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>@T["Period"]</th><th>@T["Status"]</th>
+                    <th class="text-end">@T["Employees"]</th>
+                    <th class="text-end">@T["Gross"]</th>
+                    <th class="text-end">@T["TotalDeductions"]</th>
+                    <th class="text-end">@T["Net"]</th>
+                    <th class="text-end">@T["Warnings"]</th>
+                    <th class="text-end">@T["Actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var p in Model.Periods)
+            {
+                <tr>
+                    <td class="fw-semibold">@T["Month." + p.Month] @p.Year</td>
+                    <td><span class="badge @(p.Status switch { PeriodStatus.Open => "bg-primary", PeriodStatus.Calculated => "bg-info text-dark", PeriodStatus.Approved => "bg-success", _ => "bg-dark" })">@T["PStatus." + p.Status]</span></td>
+                    <td class="text-end">@p.PayslipCount</td>
+                    <td class="text-end">@(p.PayslipCount == 0 ? "-" : p.TotalGross.ToString("N2"))</td>
+                    <td class="text-end">@(p.PayslipCount == 0 ? "-" : p.TotalDeductions.ToString("N2"))</td>
+                    <td class="text-end fw-semibold @(p.TotalNet < 0 ? "text-danger" : "")">@(p.PayslipCount == 0 ? "-" : p.TotalNet.ToString("N2"))</td>
+                    <td class="text-end">@(p.WarningCount == 0 ? "-" : p.WarningCount.ToString())</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Sheet" asp-route-id="@p.Id">@T["OpenSheet"]</a></td>
+                </tr>
+            }
+            @if (Model.Periods.Count == 0)
+            {
+                <tr><td colspan="8" class="text-center text-muted py-4">@T["NoPeriodsYet"]</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

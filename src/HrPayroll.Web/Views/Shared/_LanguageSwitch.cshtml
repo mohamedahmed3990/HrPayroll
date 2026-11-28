@@ -1,0 +1,9 @@
+@using System.Globalization
+@{
+    var other = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "en" : "ar";
+}
+<form asp-controller="Culture" asp-action="Set" method="post" class="d-inline">
+    <input type="hidden" name="culture" value="@other" />
+    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+    <button type="submit" class="btn btn-sm btn-outline-secondary">@T["Language"]</button>
+</form>

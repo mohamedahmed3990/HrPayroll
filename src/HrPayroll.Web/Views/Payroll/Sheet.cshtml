@@ -1,0 +1,160 @@
+@using HrPayroll.DAL.Enums
+@model HrPayroll.Web.ViewModels.PayrollSheetViewModel
+@{
+    var s = Model.Sheet;
+    var p = s.Period;
+    ViewData["Title"] = $"{T["PayrollRun"].Value} - {T["Month." + p.Month].Value} {p.Year}";
+    var earnings = s.Columns.Where(c => c.Kind == ComponentKind.Earning).ToList();
+    var deductions = s.Columns.Where(c => c.Kind == ComponentKind.Deduction).ToList();
+    var confirmCalc = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(T["ConfirmRecalculate"].Value);
+    var confirmApprove = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(T["ConfirmApprove"].Value);
+    var confirmLock = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(T["ConfirmLock"].Value);
+    string Money(decimal v) => v.ToString("N2");
+    string Neg(decimal v) => v == 0 ? "" : "-" + v.ToString("N2");   // deductions are shown as negatives, like the old sheet
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <div>
+        <h1 class="h3 mb-0">@T["Month." + p.Month] @p.Year</h1>
+        <span class="badge @(p.Status switch { PeriodStatus.Open => "bg-primary", PeriodStatus.Calculated => "bg-info text-dark", PeriodStatus.Approved => "bg-success", _ => "bg-dark" })">@T["PStatus." + p.Status]</span>
+    </div>
+    <div class="ms-auto d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Index">@T["Back"]</a>
+        @if (Model.CanEditInputs)
+        {
+            <a class="btn btn-outline-secondary" asp-controller="MonthlyInputs" asp-action="Grid" asp-route-id="@p.Id">@T["MonthlyInputs"]</a>
+        }
+        @if (s.Rows.Count > 0)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Export" asp-route-id="@p.Id" asp-route-branchId="@Model.BranchId">@T["ExportExcel"]</a>
+        }
+        @if (Model.CanCalculate && (p.Status == PeriodStatus.Open || p.Status == PeriodStatus.Calculated))
+        {
+            <form asp-action="Calculate" asp-route-id="@p.Id" method="post" class="d-inline"
+                  onsubmit="@(s.Rows.Count > 0 ? $"return confirm('{confirmCalc}');" : "return true;")">
+                <button class="btn btn-primary" type="submit">@(s.Rows.Count > 0 ? T["Recalculate"] : T["Calculate"])</button>
+            </form>
+        }
+        @if (Model.CanApprove && p.Status == PeriodStatus.Calculated)
+        {
+            <form asp-action="Approve" asp-route-id="@p.Id" method="post" class="d-inline" onsubmit="return confirm('@Html.Raw(confirmApprove)');">
+                <button class="btn btn-success" type="submit" disabled="@s.IsStale">@T["Approve"]</button>
+            </form>
+        }
+        @if (Model.CanLock && p.Status == PeriodStatus.Approved)
+        {
+            <form asp-action="Lock" asp-route-id="@p.Id" method="post" class="d-inline" onsubmit="return confirm('@Html.Raw(confirmLock)');">
+                <button class="btn btn-dark" type="submit">@T["LockAction"]</button>
+            </form>
+        }
+    </div>
+</div>
+
+@* who did what, and when *@
+<div class="text-muted small mb-3">
+    @if (p.CalculatedAt != null) { <span class="me-3">@T["CalculatedOn"]: @p.CalculatedAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</span> }
+    @if (p.ApprovedAt != null) { <span class="me-3">@T["ApprovedBy"]: <span dir="ltr">@p.ApprovedBy</span> @p.ApprovedAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</span> }
+    @if (p.LockedAt != null) { <span>@T["LockedBy"]: <span dir="ltr">@p.LockedBy</span> @p.LockedAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</span> }
+</div>
+
+@* reason forms for the actions that need one *@
+@if (Model.CanApprove && p.Status == PeriodStatus.Approved)
+{
+    <form asp-action="Unapprove" asp-route-id="@p.Id" method="post" class="row g-2 mb-3" style="max-width: 640px">
+        <div class="col"><input class="form-control form-control-sm" name="reason" required placeholder="@T["ReasonPlaceholder"]" /></div>
+        <div class="col-auto"><button class="btn btn-sm btn-outline-warning" type="submit">@T["Unapprove"]</button></div>
+    </form>
+}
+@if (Model.CanUnlock && p.Status == PeriodStatus.Locked)
+{
+    <form asp-action="Unlock" asp-route-id="@p.Id" method="post" class="row g-2 mb-3" style="max-width: 640px">
+        <div class="col"><input class="form-control form-control-sm" name="reason" required placeholder="@T["ReasonPlaceholder"]" /></div>
+        <div class="col-auto"><button class="btn btn-sm btn-outline-danger" type="submit">@T["Unlock"]</button></div>
+    </form>
+}
+
+@if (s.IsStale)
+{
+    <div class="alert alert-warning py-2">@T["StaleNote"]</div>
+}
+@if (s.WarningCount > 0)
+{
+    <div class="alert alert-secondary py-2">@T["WarningsSummary", s.WarningCount]</div>
+}
+
+@if (s.Rows.Count == 0 && string.IsNullOrWhiteSpace(Model.Search) && Model.BranchId == null)
+{
+    <div class="card shadow-sm"><div class="card-body text-center text-muted py-5">@T["NotCalculatedYet"]</div></div>
+}
+else
+{
+    <form method="get" class="row g-2 mb-3">
+        <input type="hidden" name="id" value="@p.Id" />
+        <div class="col-md-4"><input class="form-control" name="search" value="@Model.Search" placeholder="@T["SearchEmployeeHint"]" /></div>
+        <div class="col-md-3">
+            <select class="form-select" name="branchId" asp-items="Model.BranchOptions"><option value="">@T["AllBranches"]</option></select>
+        </div>
+        <div class="col-auto"><button class="btn btn-outline-secondary" type="submit">@T["Search"]</button></div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive grid-wrap">
+            <table class="table table-hover table-sm align-middle mb-0 monthly-grid payroll-sheet">
+                <thead class="table-light">
+                    <tr>
+                        <th class="sticky-col">@T["Employees"]</th>
+                        <th class="text-end">@T["InsuredSalary"]</th>
+                        @foreach (var c in earnings) { <th class="text-end">@c.Name</th> }
+                        <th class="text-end table-success">@T["Gross"]</th>
+                        @foreach (var c in deductions) { <th class="text-end">@c.Name</th> }
+                        <th class="text-end table-danger">@T["TotalDeductions"]</th>
+                        <th class="text-end table-primary">@T["Net"]</th>
+                        <th>@T["Warnings"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in s.Rows)
+                {
+                    <tr>
+                        <td class="sticky-col">
+                            <a class="text-decoration-none" asp-action="Payslip" asp-route-id="@r.PayslipId"><span class="fw-semibold" dir="ltr">@r.Code</span></a> <span>@r.Name</span>
+                            <div class="small text-muted">@r.BranchName</div>
+                        </td>
+                        <td class="text-end text-muted">@Money(r.InsuredSalary)</td>
+                        @foreach (var c in earnings) { <td class="text-end">@(r.Amounts.TryGetValue(c.Code, out var a) ? Money(a) : "")</td> }
+                        <td class="text-end fw-semibold">@Money(r.Gross)</td>
+                        @foreach (var c in deductions) { <td class="text-end text-danger">@(r.Amounts.TryGetValue(c.Code, out var a) ? Neg(a) : "")</td> }
+                        <td class="text-end fw-semibold text-danger">@Neg(r.TotalDeductions)</td>
+                        <td class="text-end fw-bold @(r.Net < 0 ? "text-danger" : "")">@(r.Net < 0 ? "-" + Money(-r.Net) : Money(r.Net))</td>
+                        <td>
+                            @foreach (var w in r.Warnings)
+                            {
+                                <span class="badge @(w == "NegativeNet" ? "bg-danger" : "bg-warning text-dark") fw-normal">@T["Warn." + w]</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (s.Rows.Count == 0)
+                {
+                    <tr><td colspan="@(earnings.Count + deductions.Count + 6)" class="text-center text-muted py-4">@T["NoResults"]</td></tr>
+                }
+                </tbody>
+                @if (s.Rows.Count > 0)
+                {
+                    <tfoot class="table-light fw-semibold">
+                        <tr>
+                            <td class="sticky-col">@T["Total"]</td>
+                            <td></td>
+                            @foreach (var c in earnings) { <td class="text-end">@Money(s.ColumnTotals.GetValueOrDefault(c.Code))</td> }
+                            <td class="text-end">@Money(s.TotalGross)</td>
+                            @foreach (var c in deductions) { <td class="text-end text-danger">@Neg(s.ColumnTotals.GetValueOrDefault(c.Code))</td> }
+                            <td class="text-end text-danger">@Neg(s.TotalDeductions)</td>
+                            <td class="text-end @(s.TotalNet < 0 ? "text-danger" : "")">@(s.TotalNet < 0 ? "-" + Money(-s.TotalNet) : Money(s.TotalNet))</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                }
+            </table>
+        </div>
+    </div>
+}

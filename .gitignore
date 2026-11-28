@@ -1,0 +1,14 @@
+﻿bin/
+obj/
+logs/
+.vs/
+*.user
+TestResults/
+publish/
+
+# never commit these: real server settings, backups of salary data, certificates
+appsettings.Production.json
+*.bak
+*.pfx
+*.p12
+*.snk

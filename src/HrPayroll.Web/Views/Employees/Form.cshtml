@@ -1,0 +1,71 @@
+@model HrPayroll.Web.ViewModels.EmployeeFormViewModel
+@{ ViewData["Title"] = (Model.IsCreate ? T["NewEmployee"] : T["EditEmployee"]).Value; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<div class="card shadow-sm" style="max-width: 720px">
+    <div class="card-body">
+        <form method="post" asp-action="@(Model.IsCreate ? "Create" : "Edit")">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label" asp-for="Code"></label>
+                    @if (Model.IsCreate)
+                    {
+                        <input class="form-control" asp-for="Code" dir="ltr" autofocus />
+                        <div class="form-text">@T["CodeHint"]</div>
+                    }
+                    else
+                    {
+                        <input class="form-control" asp-for="Code" dir="ltr" readonly />
+                    }
+                    <span asp-validation-for="Code" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8 mb-3">
+                    <label class="form-label" asp-for="BranchId"></label>
+                    <select class="form-select" asp-for="BranchId" asp-items="Model.BranchOptions">
+                        <option value="">-</option>
+                    </select>
+                    <span asp-validation-for="BranchId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" asp-for="NameAr"></label>
+                    <input class="form-control" asp-for="NameAr" />
+                    <span asp-validation-for="NameAr" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" asp-for="NameEn"></label>
+                    <input class="form-control" asp-for="NameEn" dir="ltr" />
+                    <span asp-validation-for="NameEn" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" asp-for="HireDate"></label>
+                    <input class="form-control" asp-for="HireDate" type="date" />
+                    <span asp-validation-for="HireDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" asp-for="InsuredSalary"></label>
+                    <input class="form-control" asp-for="InsuredSalary" type="number" step="0.01" min="0" dir="ltr" />
+                    <div class="form-text">@T["InsuredSalaryHint"]</div>
+                    <span asp-validation-for="InsuredSalary" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+                <input class="form-check-input" asp-for="IsActive" />
+                <label class="form-check-label" asp-for="IsActive"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">@T["Save"]</button>
+            <a class="btn btn-outline-secondary" asp-action="@(Model.IsCreate ? "Index" : "Details")" asp-route-id="@Model.Id">@T["Cancel"]</a>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

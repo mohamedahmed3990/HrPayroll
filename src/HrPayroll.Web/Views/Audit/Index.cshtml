@@ -1,0 +1,62 @@
+@model HrPayroll.Web.ViewModels.AuditIndexViewModel
+@{ ViewData["Title"] = T["AuditLog"].Value; var q = Model.Query; }
+<h1 class="h3 mb-1">@T["AuditLog"]</h1>
+<p class="text-muted">@T["AuditIntro"]</p>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-6 col-md-2"><label class="form-label small mb-1" for="from">@T["DateFrom"]</label>
+        <input class="form-control" type="date" id="from" name="from" value="@q.FromLocalDate?.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1" for="to">@T["DateTo"]</label>
+        <input class="form-control" type="date" id="to" name="to" value="@q.ToLocalDate?.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1" for="user">@T["User"]</label>
+        <input class="form-control" id="user" name="user" value="@q.User" dir="ltr" /></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1" for="action">@T["AuditAction"]</label>
+        <select class="form-select" id="action" name="action" asp-items="Model.ActionOptions"><option value="">@T["AllItems"]</option></select></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1" for="entity">@T["AuditEntity"]</label>
+        <select class="form-select" id="entity" name="entity" asp-items="Model.EntityOptions"><option value="">@T["AllItems"]</option></select></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1" for="text">@T["AuditText"]</label>
+        <input class="form-control" id="text" name="text" value="@q.Text" /></div>
+    <div class="col-12"><button class="btn btn-outline-secondary" type="submit">@T["Search"]</button>
+        <a class="btn btn-link" asp-action="Index">@T["ClearFilters"]</a></div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>@T["ChangedAt"]</th><th>@T["User"]</th><th>@T["AuditAction"]</th><th>@T["AuditEntity"]</th><th>@T["AuditDetails"]</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var a in Model.Result.Items)
+            {
+                <tr>
+                    <td class="text-nowrap" dir="ltr">@a.LocalTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                    <td dir="ltr" class="text-start">@(a.UserName ?? "-")</td>
+                    <td><span class="badge bg-secondary-subtle text-secondary-emphasis">@a.Action</span></td>
+                    <td>@a.Entity @if (a.EntityId != null) { <span class="text-muted" dir="ltr">#@a.EntityId</span> }</td>
+                    <td>
+                        @if (a.OldValues != null || a.NewValues != null)
+                        {
+                            <details>
+                                <summary class="text-primary small" style="cursor:pointer">@T["AuditShow"]</summary>
+                                <div class="row g-2 mt-1">
+                                    @if (a.OldValues != null) { <div class="col-md-6"><div class="small text-muted">@T["AuditBefore"]</div><pre class="audit-json" dir="ltr">@a.OldValues</pre></div> }
+                                    @if (a.NewValues != null) { <div class="col-md-6"><div class="small text-muted">@T["AuditAfter"]</div><pre class="audit-json" dir="ltr">@a.NewValues</pre></div> }
+                                </div>
+                            </details>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Result.Items.Count == 0)
+            {
+                <tr><td colspan="5" class="text-center text-muted py-4">@T["NoResults"]</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer d-flex align-items-center bg-white">
+        <span class="text-muted small">@T["Total"]: @Model.Result.TotalCount</span>
+        <div class="ms-auto"><partial name="_Pager" model="Model.Pager" /></div>
+    </div>
+</div>

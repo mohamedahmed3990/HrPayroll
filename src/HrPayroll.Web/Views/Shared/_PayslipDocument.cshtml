@@ -1,0 +1,70 @@
+@model HrPayroll.BLL.Dtos.PayslipDetailDto
+@{
+    string Money(decimal v) => v.ToString("N2");
+}
+@* The payslip itself. The same markup is used on screen and when printed (see the @media print rules in site.css). *@
+<article class="payslip card shadow-sm">
+    <div class="card-body p-4">
+        <header class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+            <div>
+                <div class="payslip-brand">@T["AppName"]</div>
+                <div class="text-muted small">@T["Payslip"]</div>
+            </div>
+            <div class="text-end">
+                <div class="h4 mb-0">@T["Month." + Model.Month] @Model.Year</div>
+            </div>
+        </header>
+
+        <section class="row g-3 mb-4">
+            <div class="col-6 col-md-4"><div class="text-muted small">@T["Employees"]</div><div class="fw-semibold">@Model.EmployeeName</div></div>
+            <div class="col-6 col-md-2"><div class="text-muted small">@T["Code"]</div><div class="fw-semibold" dir="ltr">@Model.EmployeeCode</div></div>
+            <div class="col-6 col-md-3"><div class="text-muted small">@T["Branch"]</div><div class="fw-semibold">@Model.BranchName</div></div>
+            <div class="col-6 col-md-3"><div class="text-muted small">@T["HireDate"]</div><div class="fw-semibold">@(Model.HireDate?.ToString("yyyy-MM-dd") ?? "-")</div></div>
+            <div class="col-6 col-md-4"><div class="text-muted small">@T["InsuredSalary"]</div><div class="fw-semibold">@Money(Model.InsuredSalary)</div></div>
+        </section>
+
+        <section class="row g-4 mb-4">
+            <div class="col-md-6">
+                <h2 class="h6 text-uppercase text-success">@T["Earnings"]</h2>
+                <table class="table table-sm payslip-table">
+                    <tbody>
+                    @foreach (var l in Model.Earnings)
+                    {
+                        <tr><td>@l.Name</td><td class="text-end">@Money(l.Amount)</td></tr>
+                    }
+                    @if (Model.Earnings.Count == 0) { <tr><td class="text-muted" colspan="2">-</td></tr> }
+                    </tbody>
+                    <tfoot><tr class="fw-semibold"><td>@T["Gross"]</td><td class="text-end">@Money(Model.Gross)</td></tr></tfoot>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h2 class="h6 text-uppercase text-danger">@T["Deductions"]</h2>
+                <table class="table table-sm payslip-table">
+                    <tbody>
+                    @foreach (var l in Model.Deductions)
+                    {
+                        <tr><td>@l.Name</td><td class="text-end">@Money(l.Amount)</td></tr>
+                    }
+                    @if (Model.Deductions.Count == 0) { <tr><td class="text-muted" colspan="2">-</td></tr> }
+                    </tbody>
+                    <tfoot><tr class="fw-semibold"><td>@T["TotalDeductions"]</td><td class="text-end">@Money(Model.TotalDeductions)</td></tr></tfoot>
+                </table>
+            </div>
+        </section>
+
+        <section class="payslip-net d-flex justify-content-between align-items-center rounded p-3">
+            <span class="h5 mb-0">@T["Net"]</span>
+            <span class="h4 mb-0 @(Model.Net < 0 ? "text-danger" : "")" dir="ltr">@(Model.Net < 0 ? "-" + Money(-Model.Net) : Money(Model.Net))</span>
+        </section>
+
+        <footer class="text-muted small mt-4">@T["PayslipFooter", DateTime.Now.ToString("yyyy-MM-dd HH:mm")]</footer>
+    </div>
+</article>
+
+@if (Model.Warnings.Count > 0)
+{
+    <div class="alert alert-warning mt-3 no-print">
+        <div class="fw-semibold mb-1">@T["ReviewNotes"]</div>
+        @foreach (var w in Model.Warnings) { <span class="badge bg-warning text-dark fw-normal me-1">@T["Warn." + w]</span> }
+    </div>
+}

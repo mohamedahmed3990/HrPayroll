@@ -1,0 +1,7 @@
+@model HrPayroll.BLL.Dtos.PayslipDetailDto
+@{ ViewData["Title"] = $"{T["Payslip"].Value} {T["Month." + Model.Month].Value} {Model.Year}"; }
+<div class="d-flex flex-wrap gap-2 mb-3 no-print">
+    <a class="btn btn-outline-secondary" asp-action="Index">@T["Back"]</a>
+    <button type="button" class="btn btn-primary ms-auto" onclick="window.print()">@T["PrintPayslip"]</button>
+</div>
+<partial name="_PayslipDocument" model="Model" />

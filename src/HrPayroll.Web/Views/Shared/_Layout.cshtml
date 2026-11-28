@@ -1,0 +1,127 @@
+@using System.Globalization
+@{
+    var isRtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var bs = isRtl ? "bootstrap.rtl.min.css" : "bootstrap.min.css";
+    var displayName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name;
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @T["AppName"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/@bs" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">@T["AppName"]</div>
+            <nav class="nav flex-column">
+                <a class="nav-link @(current == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">@T["Dashboard"]</a>
+                @if (await Perm.HasAsync(Permissions.MyPayslipsView))
+                {
+                    <a class="nav-link @(current == "MyPay" ? "active" : "")" asp-controller="MyPay" asp-action="Index">@T["MyPay"]</a>
+                }
+
+                @if (await Perm.HasAnyAsync(Permissions.EmployeesView, Permissions.BranchesManage, Permissions.CompanyShareView))
+                {
+                    <div class="nav-section">@T["HRManagement"]</div>
+                    @if (await Perm.HasAsync(Permissions.EmployeesView))
+                    {
+                        <a class="nav-link @(current == "Employees" ? "active" : "")" asp-controller="Employees" asp-action="Index">@T["Employees"]</a>
+                    }
+                    @if (await Perm.HasAsync(Permissions.BranchesManage))
+                    {
+                        <a class="nav-link @(current == "Branches" ? "active" : "")" asp-controller="Branches" asp-action="Index">@T["Branches"]</a>
+                    }
+                    @if (await Perm.HasAsync(Permissions.CompanyShareView))
+                    {
+                        <a class="nav-link @(current == "CompanyShare" ? "active" : "")" asp-controller="CompanyShare" asp-action="Index">@T["CompanyShare"]</a>
+                    }
+                }
+
+                @if (await Perm.HasAnyAsync(Permissions.MonthlyInputsView, Permissions.PayrollView))
+                {
+                    <div class="nav-section">@T["PayrollSection"]</div>
+                    @if (await Perm.HasAsync(Permissions.MonthlyInputsView))
+                    {
+                        <a class="nav-link @(current == "MonthlyInputs" ? "active" : "")" asp-controller="MonthlyInputs" asp-action="Index">@T["MonthlyInputs"]</a>
+                    }
+                    @if (await Perm.HasAsync(Permissions.PayrollView))
+                    {
+                        <a class="nav-link @(current == "Payroll" ? "active" : "")" asp-controller="Payroll" asp-action="Index">@T["PayrollRun"]</a>
+                    }
+                }
+
+                @if (await Perm.HasAsync(Permissions.ReportsView))
+                {
+                    <a class="nav-link @(current == "Reports" ? "active" : "")" asp-controller="Reports" asp-action="Index">@T["Reports"]</a>
+                }
+
+                @if (await Perm.HasAnyAsync(Permissions.UsersManage, Permissions.RolesManage, Permissions.ComponentsManage, Permissions.AuditView))
+                {
+                    <div class="nav-section">@T["Administration"]</div>
+                    @if (await Perm.HasAsync(Permissions.AuditView))
+                    {
+                        <a class="nav-link @(current == "Audit" ? "active" : "")" asp-controller="Audit" asp-action="Index">@T["AuditLog"]</a>
+                    }
+                    @if (await Perm.HasAsync(Permissions.ComponentsManage))
+                    {
+                        <a class="nav-link @(current == "PayComponents" ? "active" : "")" asp-controller="PayComponents" asp-action="Index">@T["PayComponents"]</a>
+                    }
+                    @if (await Perm.HasAsync(Permissions.UsersManage))
+                    {
+                        <a class="nav-link @(current == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index">@T["Users"]</a>
+                    }
+                    @if (await Perm.HasAsync(Permissions.RolesManage))
+                    {
+                        <a class="nav-link @(current == "Roles" ? "active" : "")" asp-controller="Roles" asp-action="Index">@T["RolesPermissions"]</a>
+                    }
+                }
+            </nav>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <span class="fw-semibold">@displayName</span>
+                <div class="ms-auto d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-secondary" asp-controller="Account" asp-action="ChangePassword">@T["ChangePassword"]</a>
+                    <partial name="_LanguageSwitch" />
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">@T["Logout"]</button>
+                    </form>
+                </div>
+            </header>
+            <main class="content">
+                @if (TempData["Success"] is string ok)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        @ok
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Error"] is string err)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @err
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+}
+else
+{
+    <div class="auth-bar"><partial name="_LanguageSwitch" /></div>
+    @RenderBody()
+}
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

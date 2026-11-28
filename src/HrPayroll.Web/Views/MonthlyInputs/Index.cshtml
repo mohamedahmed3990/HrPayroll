@@ -1,0 +1,64 @@
+@using HrPayroll.DAL.Enums
+@model HrPayroll.Web.ViewModels.MonthlyIndexViewModel
+@{ ViewData["Title"] = T["MonthlyInputs"].Value; }
+<h1 class="h3 mb-1">@T["MonthlyInputs"]</h1>
+<p class="text-muted">@T["MonthlyInputsIntro"]</p>
+
+@if (Model.CanEdit)
+{
+    <div class="card shadow-sm mb-4" style="max-width: 640px">
+        <div class="card-body">
+            <h2 class="h6">@T["OpenMonth"]</h2>
+            <form asp-action="Open" method="post" class="row g-2 align-items-end">
+                <div class="col-5">
+                    <label class="form-label small mb-1" for="month">@T["Month"]</label>
+                    <select class="form-select" id="month" name="month">
+                        @for (var m = 1; m <= 12; m++)
+                        {
+                            <option value="@m" selected="@(m == Model.SuggestedMonth)">@T["Month." + m]</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-4">
+                    <label class="form-label small mb-1" for="year">@T["Year"]</label>
+                    <input class="form-control" id="year" name="year" type="number" min="2000" max="2100" value="@Model.SuggestedYear" dir="ltr" />
+                </div>
+                <div class="col-3 d-grid"><button class="btn btn-primary" type="submit">@T["OpenIt"]</button></div>
+            </form>
+        </div>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>@T["Period"]</th><th>@T["Status"]</th>
+                    <th class="text-end">@T["Employees"]</th><th class="text-end">@T["Entries"]</th>
+                    <th class="text-end">@T["Actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var p in Model.Periods)
+            {
+                <tr>
+                    <td class="fw-semibold">@T["Month." + p.Month] @p.Year</td>
+                    <td>
+                        <span class="badge @(p.Status switch { PeriodStatus.Open => "bg-primary", PeriodStatus.Calculated => "bg-info text-dark", PeriodStatus.Approved => "bg-success", _ => "bg-dark" })">@T["PStatus." + p.Status]</span>
+                    </td>
+                    <td class="text-end">@p.EmployeeCount</td>
+                    <td class="text-end">@p.EntryCount</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Grid" asp-route-id="@p.Id">@(Model.CanEdit && p.IsEditable ? T["Edit"] : T["Details"])</a>
+                    </td>
+                </tr>
+            }
+            @if (Model.Periods.Count == 0)
+            {
+                <tr><td colspan="5" class="text-center text-muted py-4">@T["NoResults"]</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,56 @@
+:root { --sidebar-w: 240px; --brand: #1f4e79; }
+body { background: #f4f6f9; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar { width: var(--sidebar-w); background: var(--brand); color: #fff; flex-shrink: 0; }
+.sidebar .brand { padding: 1.25rem 1rem; font-weight: 600; font-size: 1.1rem; border-bottom: 1px solid rgba(255,255,255,.15); }
+.sidebar .nav-link { color: rgba(255,255,255,.85); padding: .65rem 1rem; }
+.sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(255,255,255,.12); color: #fff; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar { background: #fff; border-bottom: 1px solid #e3e6ea; padding: .6rem 1.25rem; display: flex; align-items: center; }
+.content { padding: 1.5rem; }
+.auth-bar { position: absolute; top: 1rem; inset-inline-end: 1rem; }
+.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.auth-card { width: 100%; max-width: 400px; border: 0; border-radius: .75rem; }
+@media (max-width: 768px) { .sidebar { display: none; } }
+.sidebar .nav-section { padding: 1rem 1rem .35rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: rgba(255,255,255,.55); }
+.perm-matrix th, .perm-matrix td { white-space: nowrap; }
+.perm-matrix td:first-child { white-space: normal; }
+
+/* Monthly variables grid: employee column stays visible while scrolling sideways */
+.monthly-grid .sticky-col { position: sticky; inset-inline-start: 0; background: #fff; z-index: 1; min-width: 220px; }
+.monthly-grid thead .sticky-col, .monthly-grid tfoot .sticky-col { background: var(--bs-table-bg, #f8f9fa); }
+.monthly-grid th { white-space: nowrap; }
+
+/* ---------- Payslip ---------- */
+.payslip { max-width: 900px; border: 1px solid #dfe3e8; }
+.payslip-brand { font-size: 1.25rem; font-weight: 700; color: var(--brand); }
+.payslip-table td { border-color: #eef0f3; }
+.payslip-table tfoot td { border-top: 2px solid #ced4da; }
+.payslip-net { background: #f1f5fa; border: 1px solid #dbe4ee; }
+
+/* Print: only the payslip is printed (also what "Save as PDF" in the print dialog produces) */
+@page { size: A4; margin: 12mm; }
+@media print {
+    body { background: #fff !important; }
+    .sidebar, .topbar, .no-print, .alert, .btn, .auth-bar, .toast { display: none !important; }
+    .app-shell { display: block !important; }
+    .main { display: block !important; }
+    .content { padding: 0 !important; }
+    .payslip { max-width: none; border: 1px solid #000; box-shadow: none !important; }
+    .payslip .card-body { padding: 8mm !important; }
+    .payslip-net { background: #fff !important; border: 1px solid #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .text-danger, .text-success { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    a { color: inherit !important; text-decoration: none !important; }
+}
+
+/* ---------- Dashboard, reports, audit ---------- */
+.kpi-value { font-size: 1.6rem; font-weight: 700; line-height: 1.2; margin: .15rem 0; }
+.trend-label { width: 110px; flex-shrink: 0; }
+.trend-value { width: 120px; flex-shrink: 0; text-align: end; }
+.trend-track { background: #eef1f5; border-radius: .25rem; height: 14px; overflow: hidden; }
+.trend-bar { background: var(--brand); height: 100%; border-radius: .25rem; }
+.trend-bar.trend-neg { background: #c0392b; }
+.report-card { transition: box-shadow .15s, transform .15s; }
+.report-card:hover { box-shadow: 0 .5rem 1rem rgba(0,0,0,.12) !important; transform: translateY(-1px); }
+.audit-json { background: #f6f8fa; border: 1px solid #e3e6ea; border-radius: .25rem; padding: .5rem; font-size: .78rem; max-height: 260px; overflow: auto; white-space: pre-wrap; margin: 0; }
+@media print { .report-section { break-inside: avoid; } }

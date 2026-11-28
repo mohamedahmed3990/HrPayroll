@@ -1,0 +1,35 @@
+@model HrPayroll.Web.ViewModels.PagerModel
+@{
+    string Link(int page)
+    {
+        var q = new List<string>();
+        foreach (var kv in Model.Route) q.Add($"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value)}");
+        q.Add($"page={page}");
+        return "?" + string.Join("&", q);
+    }
+    var first = Math.Max(1, Model.Page - 2);
+    var last = Math.Min(Model.TotalPages, Model.Page + 2);
+}
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="pager">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" href="@Link(Model.Page - 1)">&laquo;</a></li>
+            @if (first > 1)
+            {
+                <li class="page-item"><a class="page-link" href="@Link(1)">1</a></li>
+                @if (first > 2) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+            }
+            @for (var p = first; p <= last; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")"><a class="page-link" href="@Link(p)">@p</a></li>
+            }
+            @if (last < Model.TotalPages)
+            {
+                @if (last < Model.TotalPages - 1) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+                <li class="page-item"><a class="page-link" href="@Link(Model.TotalPages)">@Model.TotalPages</a></li>
+            }
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" href="@Link(Model.Page + 1)">&raquo;</a></li>
+        </ul>
+    </nav>
+}

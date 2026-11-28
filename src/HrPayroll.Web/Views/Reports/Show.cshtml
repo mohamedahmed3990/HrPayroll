@@ -1,0 +1,103 @@
+@using HrPayroll.BLL.Dtos
+@using HrPayroll.DAL.Enums
+@model HrPayroll.Web.ViewModels.ReportPageViewModel
+@{
+    var r = Model.Report;
+    ViewData["Title"] = T[r.Title.Resource].Value;
+
+    // Renders one cell by its type: text, localized key, money, count or percentage.
+    Microsoft.AspNetCore.Html.IHtmlContent Cell(object? v) => v switch
+    {
+        null => Html.Raw(""),
+        Key k => k.Arg == null ? T[k.Resource] : T[k.Resource, k.Arg],
+        decimal d => Html.Raw(Html.Encode(d < 0 ? "-" + (-d).ToString("N2") : d.ToString("N2"))),
+        int i => Html.Raw(i.ToString("N0")),
+        Pct p => Html.Raw(Html.Encode(p.Value.ToString("0.0") + "%")),
+        _ => Html.Raw(Html.Encode(v.ToString()))
+    };
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">@T[r.Title.Resource]</h1>
+        @if (r.Month.HasValue && r.Year.HasValue)
+        {
+            <span class="text-muted">@T["Month." + r.Month] @r.Year</span>
+            @if (r.Status.HasValue)
+            {
+                <span class="badge @(r.Status switch { PeriodStatus.Open => "bg-primary", PeriodStatus.Calculated => "bg-info text-dark", PeriodStatus.Approved => "bg-success", _ => "bg-dark" }) ms-1">@T["PStatus." + r.Status]</span>
+            }
+        }
+        else if (r.Year.HasValue)
+        {
+            <span class="text-muted">@r.Year</span>
+        }
+    </div>
+    <div class="ms-auto d-flex flex-wrap gap-2 no-print">
+        <a class="btn btn-outline-secondary" asp-action="Index">@T["Back"]</a>
+        @if (!r.IsEmpty)
+        {
+            <a class="btn btn-outline-secondary" asp-action="@Model.Action" asp-route-periodId="@r.PeriodId" asp-route-year="@(Model.ByYear ? r.Year : null)" asp-route-format="xlsx">@T["ExportExcel"]</a>
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">@T["PrintPage"]</button>
+        }
+    </div>
+</div>
+
+@if (Model.HasOptions)
+{
+    <form method="get" asp-action="@Model.Action" class="row g-2 mb-3 no-print">
+        <div class="col-sm-6 col-md-4">
+            <select class="form-select" name="@(Model.ByYear ? "year" : "periodId")" onchange="this.form.submit()" asp-items="Model.Options"></select>
+        </div>
+        <noscript><div class="col-auto"><button class="btn btn-outline-secondary" type="submit">@T["Search"]</button></div></noscript>
+    </form>
+}
+
+@foreach (var n in r.Notes)
+{
+    <div class="alert @(n.Resource == "ReportProvisional" ? "alert-warning" : "alert-secondary") py-2 no-print">
+        @(n.Arg == null ? T[n.Resource] : T[n.Resource, n.Arg])
+    </div>
+}
+
+@if (r.IsEmpty)
+{
+    <div class="card shadow-sm"><div class="card-body text-center text-muted py-5">@T[Model.HasOptions ? "ReportNoData" : "ReportNoMonths"]</div></div>
+}
+else
+{
+    @foreach (var section in r.Sections.Where(s => s.Rows.Count > 0))
+    {
+        <div class="card shadow-sm mb-4 report-section">
+            @if (section.Title != null)
+            {
+                <div class="card-header bg-white fw-semibold">@T[section.Title.Resource]</div>
+            }
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            @foreach (var c in section.Columns)
+                            {
+                                <th class="@(c.Numeric ? "text-end" : "")">@Cell(c.Header)</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in section.Rows)
+                    {
+                        <tr class="@(row.IsTotal ? "table-light fw-bold" : "")">
+                            @for (var i = 0; i < row.Cells.Count; i++)
+                            {
+                                var numeric = i < section.Columns.Count && section.Columns[i].Numeric;
+                                var negative = row.Cells[i] is decimal d && d < 0;
+                                <td class="@(numeric ? "text-end" : "") @(negative ? "text-danger" : "")">@Cell(row.Cells[i])</td>
+                            }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

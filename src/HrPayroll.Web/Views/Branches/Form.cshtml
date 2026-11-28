@@ -1,0 +1,29 @@
+@model HrPayroll.Web.ViewModels.BranchFormViewModel
+@{ ViewData["Title"] = (Model.Id == null ? T["NewBranch"] : T["EditBranch"]).Value; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<div class="card shadow-sm" style="max-width: 560px">
+    <div class="card-body">
+        <form method="post" asp-action="@(Model.Id == null ? "Create" : "Edit")">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="NameAr"></label>
+                <input class="form-control" asp-for="NameAr" autofocus />
+                <span asp-validation-for="NameAr" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="NameEn"></label>
+                <input class="form-control" asp-for="NameEn" dir="ltr" />
+                <span asp-validation-for="NameEn" class="text-danger small"></span>
+            </div>
+            <div class="form-check form-switch mb-4">
+                <input class="form-check-input" asp-for="IsActive" />
+                <label class="form-check-label" asp-for="IsActive"></label>
+            </div>
+            <button type="submit" class="btn btn-primary">@T["Save"]</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">@T["Cancel"]</a>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

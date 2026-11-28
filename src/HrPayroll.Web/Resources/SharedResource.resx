@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- General -->
+  <data name="AppName" xml:space="preserve"><value>HR &amp; Payroll</value></data>
+  <data name="Language" xml:space="preserve"><value>العربية</value></data>
+  <data name="Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Hello" xml:space="preserve"><value>Hello</value></data>
+  <data name="DashboardIntro" xml:space="preserve"><value>Use the menu to open your pages.</value></data>
+  <data name="Administration" xml:space="preserve"><value>Administration</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved successfully</value></data>
+  <data name="BackHome" xml:space="preserve"><value>Back to home</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Access denied</value></data>
+  <data name="AccessDeniedHint" xml:space="preserve"><value>You do not have permission to open this page.</value></data>
+
+  <!-- Sign in / account -->
+  <data name="Login" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Logout" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Welcome" xml:space="preserve"><value>Welcome back</value></data>
+  <data name="LoginHint" xml:space="preserve"><value>Sign in to view your payroll data</value></data>
+  <data name="Username" xml:space="preserve"><value>Email</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="RememberMe" xml:space="preserve"><value>Remember me</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="PasswordHint" xml:space="preserve"><value>At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol.</value></data>
+
+  <!-- Users -->
+  <data name="Users" xml:space="preserve"><value>Users</value></data>
+  <data name="NewUser" xml:space="preserve"><value>New user</value></data>
+  <data name="EditUser" xml:space="preserve"><value>Edit user</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Reset password</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="FullName" xml:space="preserve"><value>Full name</value></data>
+  <data name="Role" xml:space="preserve"><value>Role</value></data>
+  <data name="LinkedEmployee" xml:space="preserve"><value>Linked employee</value></data>
+  <data name="LockedOut" xml:space="preserve"><value>Locked</value></data>
+
+  <!-- Roles and permissions -->
+  <data name="RolesPermissions" xml:space="preserve"><value>Roles &amp; Permissions</value></data>
+  <data name="Permission" xml:space="preserve"><value>Permission</value></data>
+  <data name="AdminAllPermissions" xml:space="preserve"><value>Administrators always have every permission. Changes for the other roles apply immediately.</value></data>
+  <data name="Role.Admin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Role.Manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="Role.Accounting" xml:space="preserve"><value>Accounting</value></data>
+  <data name="Role.Employee" xml:space="preserve"><value>Employee</value></data>
+  <data name="Perm.MyPayslips.View" xml:space="preserve"><value>View my payslips</value></data>
+  <data name="Perm.Employees.View" xml:space="preserve"><value>View employees</value></data>
+  <data name="Perm.Employees.Edit" xml:space="preserve"><value>Edit employees</value></data>
+  <data name="Perm.Branches.Manage" xml:space="preserve"><value>Manage branches</value></data>
+  <data name="Perm.EmployeeComponents.Edit" xml:space="preserve"><value>Edit employee pay components</value></data>
+  <data name="Perm.Components.Manage" xml:space="preserve"><value>Manage pay components</value></data>
+  <data name="Perm.MonthlyInputs.View" xml:space="preserve"><value>View monthly variables</value></data>
+  <data name="Perm.MonthlyInputs.Edit" xml:space="preserve"><value>Edit monthly variables</value></data>
+  <data name="Perm.Payroll.View" xml:space="preserve"><value>View payroll</value></data>
+  <data name="Perm.Payroll.Calculate" xml:space="preserve"><value>Calculate payroll</value></data>
+  <data name="Perm.Payroll.Approve" xml:space="preserve"><value>Approve payroll</value></data>
+  <data name="Perm.Payroll.Lock" xml:space="preserve"><value>Lock payroll</value></data>
+  <data name="Perm.Payroll.Unlock" xml:space="preserve"><value>Unlock payroll</value></data>
+  <data name="Perm.CompanyShare.View" xml:space="preserve"><value>View company insurance share</value></data>
+  <data name="Perm.CompanyShare.Edit" xml:space="preserve"><value>Edit company insurance share</value></data>
+  <data name="Perm.Reports.View" xml:space="preserve"><value>View reports</value></data>
+  <data name="Perm.Users.Manage" xml:space="preserve"><value>Manage users</value></data>
+  <data name="Perm.Roles.Manage" xml:space="preserve"><value>Manage roles and permissions</value></data>
+  <data name="Perm.Audit.View" xml:space="preserve"><value>View audit log</value></data>
+
+  <!-- Validation and errors -->
+  <data name="Err_Required" xml:space="preserve"><value>This field is required</value></data>
+  <data name="Err_Email" xml:space="preserve"><value>Enter a valid email address</value></data>
+  <data name="Err_PasswordMatch" xml:space="preserve"><value>Passwords do not match</value></data>
+  <data name="Err_InvalidLogin" xml:space="preserve"><value>Invalid email or password</value></data>
+  <data name="Err_LockedOut" xml:space="preserve"><value>The account is locked after too many failed attempts. Try again later.</value></data>
+  <data name="Err_Inactive" xml:space="preserve"><value>This account is disabled. Contact the administrator.</value></data>
+  <data name="Err_EmployeeRequired" xml:space="preserve"><value>A user with the Employee role must be linked to an employee</value></data>
+  <data name="Err_EmployeeTaken" xml:space="preserve"><value>This employee is already linked to another user</value></data>
+  <data name="Err_LastAdmin" xml:space="preserve"><value>You cannot disable or demote the last active administrator</value></data>
+  <data name="Err_NotFound" xml:space="preserve"><value>Record not found</value></data>
+  <data name="Err_InvalidRole" xml:space="preserve"><value>Invalid role</value></data>
+
+  <!-- Phase 3: HR master data -->
+  <data name="HRManagement" xml:space="preserve"><value>Human resources</value></data>
+  <data name="Employees" xml:space="preserve"><value>Employees</value></data>
+  <data name="NewEmployee" xml:space="preserve"><value>New employee</value></data>
+  <data name="EditEmployee" xml:space="preserve"><value>Edit employee</value></data>
+  <data name="EmployeeDetails" xml:space="preserve"><value>Employee details</value></data>
+  <data name="Branches" xml:space="preserve"><value>Branches</value></data>
+  <data name="NewBranch" xml:space="preserve"><value>New branch</value></data>
+  <data name="EditBranch" xml:space="preserve"><value>Edit branch</value></data>
+  <data name="CompanyShare" xml:space="preserve"><value>Company insurance share</value></data>
+  <data name="CompanyShareHint" xml:space="preserve"><value>The company's share of social and medical insurance. Visible to administrators only.</value></data>
+  <data name="SocialInsShare" xml:space="preserve"><value>Company social insurance</value></data>
+  <data name="MedicalInsShare" xml:space="preserve"><value>Company medical insurance</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="CodeHint" xml:space="preserve"><value>Letters, digits, - and _. It cannot be changed after the employee is created.</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="NameAr" xml:space="preserve"><value>Name (Arabic)</value></data>
+  <data name="NameEn" xml:space="preserve"><value>Name (English)</value></data>
+  <data name="Branch" xml:space="preserve"><value>Branch</value></data>
+  <data name="HireDate" xml:space="preserve"><value>Hire date</value></data>
+  <data name="InsuredSalary" xml:space="preserve"><value>Insured salary</value></data>
+  <data name="InsuredSalaryHint" xml:space="preserve"><value>Basis of social insurance. It is not part of gross pay.</value></data>
+  <data name="HasLogin" xml:space="preserve"><value>Has login</value></data>
+  <data name="SearchEmployeeHint" xml:space="preserve"><value>Search by code or name</value></data>
+  <data name="AllBranches" xml:space="preserve"><value>All branches</value></data>
+  <data name="AllStatuses" xml:space="preserve"><value>All statuses</value></data>
+  <data name="NoResults" xml:space="preserve"><value>No records found</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="ConfirmDelete" xml:space="preserve"><value>Delete this record? This cannot be undone.</value></data>
+  <data name="Deactivate" xml:space="preserve"><value>Deactivate</value></data>
+  <data name="Activate" xml:space="preserve"><value>Activate</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="NoEmployeesToLink" xml:space="preserve"><value>No employees without a login are available. Add employees first.</value></data>
+
+  <!-- Pay components on an employee -->
+  <data name="PayComponents" xml:space="preserve"><value>Pay components</value></data>
+  <data name="Earnings" xml:space="preserve"><value>Earnings</value></data>
+  <data name="Deductions" xml:space="preserve"><value>Deductions</value></data>
+  <data name="Component" xml:space="preserve"><value>Component</value></data>
+  <data name="Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="EffectiveFrom" xml:space="preserve"><value>Effective from</value></data>
+  <data name="EffectiveTo" xml:space="preserve"><value>Effective to</value></data>
+  <data name="CurrentValue" xml:space="preserve"><value>Current value</value></data>
+  <data name="Since" xml:space="preserve"><value>Since</value></data>
+  <data name="ChangeHistory" xml:space="preserve"><value>Change history</value></data>
+  <data name="ChangedBy" xml:space="preserve"><value>Changed by</value></data>
+  <data name="ChangedAt" xml:space="preserve"><value>Date</value></data>
+  <data name="SaveComponents" xml:space="preserve"><value>Save changes</value></data>
+  <data name="ComponentsHint" xml:space="preserve"><value>Enter the new amounts and the date they start. Earlier months keep their old values. Leave a value as it is to keep it.</value></data>
+  <data name="ComponentsUpdated" xml:space="preserve"><value>{0} value(s) updated</value></data>
+  <data name="NoChanges" xml:space="preserve"><value>No changes to save</value></data>
+
+  <!-- Excel import -->
+  <data name="ImportExcel" xml:space="preserve"><value>Import from Excel</value></data>
+  <data name="ImportHint" xml:space="preserve"><value>Upload your Payroll_Setup workbook. Sheets and columns are found by their Arabic headers. Deductions written as negatives are stored as positive amounts.</value></data>
+  <data name="ChooseFile" xml:space="preserve"><value>Excel file (.xlsx)</value></data>
+  <data name="ImportDateHint" xml:space="preserve"><value>The imported pay values start on this date.</value></data>
+  <data name="UpdateExisting" xml:space="preserve"><value>Update employees that already exist</value></data>
+  <data name="ImportCompanyShare" xml:space="preserve"><value>Also import the company insurance share (admin sheet)</value></data>
+  <data name="ValidateOnly" xml:space="preserve"><value>Validate only</value></data>
+  <data name="ImportNow" xml:space="preserve"><value>Import</value></data>
+  <data name="ImportResult" xml:space="preserve"><value>Import result</value></data>
+  <data name="ValidationOnlyNote" xml:space="preserve"><value>Validation only: nothing was saved.</value></data>
+  <data name="ReselectFile" xml:space="preserve"><value>To import for real, choose the file again and press Import.</value></data>
+  <data name="ImportDone" xml:space="preserve"><value>Import completed.</value></data>
+  <data name="Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Updated" xml:space="preserve"><value>Updated</value></data>
+  <data name="Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="ComponentValues" xml:space="preserve"><value>Pay values set</value></data>
+  <data name="ShareRows" xml:space="preserve"><value>Share rows</value></data>
+  <data name="Row" xml:space="preserve"><value>Row</value></data>
+  <data name="Level" xml:space="preserve"><value>Level</value></data>
+  <data name="LevelError" xml:space="preserve"><value>Error</value></data>
+  <data name="LevelNote" xml:space="preserve"><value>Note</value></data>
+  <data name="Message" xml:space="preserve"><value>Message</value></data>
+  <data name="Imp_NoSheet" xml:space="preserve"><value>No sheet with the required columns was found (Code, Employee name, Branch, Hire date, Insured salary).</value></data>
+  <data name="Imp_UnknownColumn" xml:space="preserve"><value>Column ignored (not a fixed pay component):</value></data>
+  <data name="Imp_CodeMissing" xml:space="preserve"><value>The employee code is empty.</value></data>
+  <data name="Imp_DuplicateInFile" xml:space="preserve"><value>The code appears more than once in the file:</value></data>
+  <data name="Imp_NameMissing" xml:space="preserve"><value>The employee name is empty.</value></data>
+  <data name="Imp_BranchUnknown" xml:space="preserve"><value>Unknown branch:</value></data>
+  <data name="Imp_HireDateInvalid" xml:space="preserve"><value>The hire date is missing or invalid.</value></data>
+  <data name="Imp_AmountInvalid" xml:space="preserve"><value>Invalid number in:</value></data>
+  <data name="Imp_SignWarning" xml:space="preserve"><value>Unexpected sign, the absolute value was used:</value></data>
+  <data name="Imp_ExistingSkipped" xml:space="preserve"><value>The employee already exists and was left unchanged:</value></data>
+  <data name="Imp_ShareSheetMissing" xml:space="preserve"><value>The company share sheet was not found in the file.</value></data>
+  <data name="Imp_ShareEmployeeUnknown" xml:space="preserve"><value>Share row refers to an unknown employee code:</value></data>
+  <data name="Imp_ShareRowNoCode" xml:space="preserve"><value>Row without a code ignored (for example a totals row).</value></data>
+
+  <!-- Phase 3 errors -->
+  <data name="Err_CodeFormat" xml:space="preserve"><value>The code may contain only letters, digits, - and _ (up to 20 characters)</value></data>
+  <data name="Err_CodeExists" xml:space="preserve"><value>This code already exists</value></data>
+  <data name="Err_BranchInvalid" xml:space="preserve"><value>Choose a valid branch</value></data>
+  <data name="Err_BranchHasEmployees" xml:space="preserve"><value>This branch has employees and cannot be deleted</value></data>
+  <data name="Err_BranchNameExists" xml:space="preserve"><value>A branch with this name already exists</value></data>
+  <data name="Err_EmployeeHasPayroll" xml:space="preserve"><value>This employee has payroll records. Deactivate the employee instead of deleting.</value></data>
+  <data name="Err_NegativeAmount" xml:space="preserve"><value>The amount cannot be negative</value></data>
+  <data name="Err_ComponentInvalid" xml:space="preserve"><value>Unknown pay component</value></data>
+  <data name="Err_DateRequired" xml:space="preserve"><value>Enter a date</value></data>
+  <data name="Err_HireDate" xml:space="preserve"><value>The hire date is not valid</value></data>
+  <data name="Err_InvalidFile" xml:space="preserve"><value>Choose a valid .xlsx file (up to 10 MB)</value></data>
+  <data name="Err_FileUnreadable" xml:space="preserve"><value>The file could not be read</value></data>
+
+  <!-- Phase 4: pay component configuration -->
+  <data name="PayComponentsIntro" xml:space="preserve"><value>Earnings and deductions used by payroll. Changes apply to future payroll runs; payslips that were already calculated never change.</value></data>
+  <data name="NewComponent" xml:space="preserve"><value>New component</value></data>
+  <data name="EditComponent" xml:space="preserve"><value>Edit component</value></data>
+  <data name="ComponentCode" xml:space="preserve"><value>Code</value></data>
+  <data name="ComponentCodeHint" xml:space="preserve"><value>Lowercase letters, digits and _ (for example transport_allowance). It cannot be changed later.</value></data>
+  <data name="ComponentNameHint" xml:space="preserve"><value>Names must be unique. The Excel import finds columns by these names.</value></data>
+  <data name="Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="Source" xml:space="preserve"><value>Value comes from</value></data>
+  <data name="Calculation" xml:space="preserve"><value>Calculation</value></data>
+  <data name="RatePercent" xml:space="preserve"><value>Rate</value></data>
+  <data name="RateHint" xml:space="preserve"><value>Entered as a percentage, for example 11 for 11%. Applies to future payroll runs.</value></data>
+  <data name="Kind.Earning" xml:space="preserve"><value>Earning</value></data>
+  <data name="Kind.Deduction" xml:space="preserve"><value>Deduction</value></data>
+  <data name="Source.Fixed" xml:space="preserve"><value>Fixed per employee</value></data>
+  <data name="Source.Monthly" xml:space="preserve"><value>Entered monthly</value></data>
+  <data name="Source.Calculated" xml:space="preserve"><value>Calculated</value></data>
+  <data name="Calc.PercentOfInsuredSalary" xml:space="preserve"><value>Percent of insured salary</value></data>
+  <data name="DisplayOrder" xml:space="preserve"><value>Order</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="SystemComponent" xml:space="preserve"><value>System</value></data>
+  <data name="UsedIn" xml:space="preserve"><value>Used in</value></data>
+  <data name="TypeLockedSystem" xml:space="preserve"><value>This is a system component. Its type and source are fixed because payroll relies on them. You can rename it, reorder it, deactivate it, or change its rate.</value></data>
+  <data name="TypeLockedInUse" xml:space="preserve"><value>Type and source are locked because this component is already used in {0} record(s).</value></data>
+  <data name="ConfirmDeactivateComponent" xml:space="preserve"><value>This component has data. Deactivating it removes it from future payroll runs and from the employee editor. Continue?</value></data>
+  <data name="Err_ComponentCodeFormat" xml:space="preserve"><value>The code must start with a letter and contain only lowercase letters, digits and _ (2 to 50 characters)</value></data>
+  <data name="Err_ComponentCodeExists" xml:space="preserve"><value>This code already exists</value></data>
+  <data name="Err_ComponentNameExists" xml:space="preserve"><value>Another component already has this name</value></data>
+  <data name="Err_CalcRequired" xml:space="preserve"><value>A calculated component needs a calculation type</value></data>
+  <data name="Err_RateInvalid" xml:space="preserve"><value>The rate must be greater than 0 and at most 100</value></data>
+  <data name="Err_SystemComponent" xml:space="preserve"><value>System components cannot be deleted. Deactivate it instead.</value></data>
+  <data name="Err_ComponentInUse" xml:space="preserve"><value>This component is used by existing data and cannot be deleted. Deactivate it instead.</value></data>
+
+  <!-- Phase 5: monthly variables -->
+  <data name="PayrollSection" xml:space="preserve"><value>Payroll</value></data>
+  <data name="MonthlyInputs" xml:space="preserve"><value>Monthly variables</value></data>
+  <data name="MonthlyInputsIntro" xml:space="preserve"><value>Values entered every month, such as commissions, buffet, phone and loan deductions. Open a month, then type the values or import them from Excel.</value></data>
+  <data name="OpenMonth" xml:space="preserve"><value>Open a month</value></data>
+  <data name="OpenIt" xml:space="preserve"><value>Open</value></data>
+  <data name="Year" xml:space="preserve"><value>Year</value></data>
+  <data name="Month" xml:space="preserve"><value>Month</value></data>
+  <data name="Period" xml:space="preserve"><value>Month</value></data>
+  <data name="Entries" xml:space="preserve"><value>Entries</value></data>
+  <data name="DownloadExcel" xml:space="preserve"><value>Download Excel</value></data>
+  <data name="ImportMonthly" xml:space="preserve"><value>Import monthly variables</value></data>
+  <data name="ImportMonthlyHint" xml:space="preserve"><value>Upload the monthly variables sheet. Only rows of this month are imported; rows of other months are counted and skipped. Deductions written as negatives are stored as positive amounts. Use "Validate only" first to see the problems without saving.</value></data>
+  <data name="OverwriteExisting" xml:space="preserve"><value>Overwrite values that already exist</value></data>
+  <data name="GridHint" xml:space="preserve"><value>Leave a box empty for no value. Only the rows shown are saved.</value></data>
+  <data name="ReadOnlyPeriod" xml:space="preserve"><value>This month is {0}. Its values are read-only.</value></data>
+  <data name="CalculatedNote" xml:space="preserve"><value>This month was already calculated. Saving a change reopens it, and it must be calculated again.</value></data>
+  <data name="RowsRead" xml:space="preserve"><value>Rows read</value></data>
+  <data name="RowsImported" xml:space="preserve"><value>Rows imported</value></data>
+  <data name="RowsSkipped" xml:space="preserve"><value>Rows with errors</value></data>
+  <data name="RowsOtherMonth" xml:space="preserve"><value>Other months (skipped)</value></data>
+  <data name="EntriesAdded" xml:space="preserve"><value>Values added</value></data>
+  <data name="EntriesUpdated" xml:space="preserve"><value>Values changed</value></data>
+  <data name="EntriesRemoved" xml:space="preserve"><value>Values cleared</value></data>
+  <data name="EntriesUnchanged" xml:space="preserve"><value>Values unchanged</value></data>
+  <data name="PStatus.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="PStatus.Calculated" xml:space="preserve"><value>Calculated</value></data>
+  <data name="PStatus.Approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="PStatus.Locked" xml:space="preserve"><value>Locked</value></data>
+  <data name="Month.1" xml:space="preserve"><value>January</value></data>
+  <data name="Month.2" xml:space="preserve"><value>February</value></data>
+  <data name="Month.3" xml:space="preserve"><value>March</value></data>
+  <data name="Month.4" xml:space="preserve"><value>April</value></data>
+  <data name="Month.5" xml:space="preserve"><value>May</value></data>
+  <data name="Month.6" xml:space="preserve"><value>June</value></data>
+  <data name="Month.7" xml:space="preserve"><value>July</value></data>
+  <data name="Month.8" xml:space="preserve"><value>August</value></data>
+  <data name="Month.9" xml:space="preserve"><value>September</value></data>
+  <data name="Month.10" xml:space="preserve"><value>October</value></data>
+  <data name="Month.11" xml:space="preserve"><value>November</value></data>
+  <data name="Month.12" xml:space="preserve"><value>December</value></data>
+  <data name="Imp_NoMonthlySheet" xml:space="preserve"><value>No monthly variables sheet was found: it needs a Code column and at least one monthly component column (for example commission or buffet).</value></data>
+  <data name="Imp_PeriodClosed" xml:space="preserve"><value>This month is approved or locked, so nothing can be imported.</value></data>
+  <data name="Imp_MonthInvalid" xml:space="preserve"><value>The month value is not a valid date.</value></data>
+  <data name="Imp_EmployeeUnknown" xml:space="preserve"><value>No employee has this code:</value></data>
+  <data name="Imp_EmployeeInactive" xml:space="preserve"><value>The employee is inactive:</value></data>
+  <data name="Imp_ValueKept" xml:space="preserve"><value>A different value already exists and was kept:</value></data>
+  <data name="Err_PeriodClosed" xml:space="preserve"><value>This month is approved or locked. Its values cannot be changed.</value></data>
+  <data name="Err_PeriodInvalid" xml:space="preserve"><value>Choose a valid month and year</value></data>
+  <data name="Err_AmountInvalid" xml:space="preserve"><value>Enter valid numbers only</value></data>
+
+  <!-- Phase 6: payroll run -->
+  <data name="PayrollRun" xml:space="preserve"><value>Payroll run</value></data>
+  <data name="PayrollRunIntro" xml:space="preserve"><value>Calculate each month, review the sheet, then approve and lock it. Approved months become visible to employees.</value></data>
+  <data name="NoPeriodsYet" xml:space="preserve"><value>No months yet. Open a month under Monthly variables first.</value></data>
+  <data name="OpenSheet" xml:space="preserve"><value>Open</value></data>
+  <data name="Gross" xml:space="preserve"><value>Gross pay</value></data>
+  <data name="TotalDeductions" xml:space="preserve"><value>Total deductions</value></data>
+  <data name="Net" xml:space="preserve"><value>Net pay</value></data>
+  <data name="Warnings" xml:space="preserve"><value>Warnings</value></data>
+  <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="Recalculate" xml:space="preserve"><value>Recalculate</value></data>
+  <data name="Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Unapprove" xml:space="preserve"><value>Take back approval</value></data>
+  <data name="LockAction" xml:space="preserve"><value>Lock</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Unlock</value></data>
+  <data name="ExportExcel" xml:space="preserve"><value>Export Excel</value></data>
+  <data name="ReasonPlaceholder" xml:space="preserve"><value>Reason (required, it is logged)</value></data>
+  <data name="CalculatedOn" xml:space="preserve"><value>Calculated</value></data>
+  <data name="ApprovedBy" xml:space="preserve"><value>Approved by</value></data>
+  <data name="LockedBy" xml:space="preserve"><value>Locked by</value></data>
+  <data name="StaleNote" xml:space="preserve"><value>The saved payslips no longer match the current data (pay or monthly values changed). Calculate again before approving.</value></data>
+  <data name="WarningsSummary" xml:space="preserve"><value>{0} payslip(s) have warnings. Review them before approving.</value></data>
+  <data name="NotCalculatedYet" xml:space="preserve"><value>This month has not been calculated yet.</value></data>
+  <data name="ConfirmRecalculate" xml:space="preserve"><value>Recalculate this month? The saved payslips are replaced with fresh numbers.</value></data>
+  <data name="ConfirmApprove" xml:space="preserve"><value>Approve this month? Employees will be able to see their payslips.</value></data>
+  <data name="ConfirmLock" xml:space="preserve"><value>Lock this month? Only an administrator can unlock it afterwards.</value></data>
+  <data name="CalcDone" xml:space="preserve"><value>{0} payslip(s) calculated, {1} with warnings.</value></data>
+  <data name="CalcNotYetHired" xml:space="preserve"><value>{0} employee(s) were left out because they start after this month.</value></data>
+  <data name="Warn.NegativeNet" xml:space="preserve"><value>Negative net pay</value></data>
+  <data name="Warn.NoMonthlyInputs" xml:space="preserve"><value>No monthly values entered</value></data>
+  <data name="Warn.TaxMismatch" xml:space="preserve"><value>Tax differs from company-borne tax</value></data>
+  <data name="Err_InvalidTransition" xml:space="preserve"><value>This action is not allowed in the month's current status</value></data>
+  <data name="Err_NoEmployees" xml:space="preserve"><value>There are no active employees to calculate for this month</value></data>
+  <data name="Err_PayrollStale" xml:space="preserve"><value>The data changed since the last calculation. Calculate again before approving.</value></data>
+  <data name="Err_ReasonRequired" xml:space="preserve"><value>Enter a reason</value></data>
+
+  <!-- Phase 7: employee self-service -->
+  <data name="MyPay" xml:space="preserve"><value>My payslips</value></data>
+  <data name="MyPayIntro" xml:space="preserve"><value>Your details and the payslips of every month that has been approved. This page is read-only.</value></data>
+  <data name="MyDetails" xml:space="preserve"><value>My details</value></data>
+  <data name="CurrentPay" xml:space="preserve"><value>My current pay structure</value></data>
+  <data name="CurrentPayHint" xml:space="preserve"><value>The fixed amounts in effect today. Each payslip shows the final figures for its month, including monthly items.</value></data>
+  <data name="PayslipHistory" xml:space="preserve"><value>Payslip history</value></data>
+  <data name="NoPayslipsYet" xml:space="preserve"><value>No payslips have been published for you yet.</value></data>
+  <data name="NoEmployeeLinked" xml:space="preserve"><value>Your account is not linked to an employee record, so there is nothing to show here. Ask the administrator to link it.</value></data>
+  <data name="Payslip" xml:space="preserve"><value>Payslip</value></data>
+  <data name="PrintPayslip" xml:space="preserve"><value>Print / Save as PDF</value></data>
+  <data name="ViewPayslip" xml:space="preserve"><value>View payslip</value></data>
+  <data name="LatestPayslip" xml:space="preserve"><value>Latest payslip</value></data>
+  <data name="PayslipFooter" xml:space="preserve"><value>Generated by the system on {0}. Valid without a signature.</value></data>
+  <data name="ReviewNotes" xml:space="preserve"><value>Review notes (visible to payroll staff only, never to the employee)</value></data>
+
+  <!-- Phase 8: reports, dashboard, audit, hardening -->
+  <data name="Reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="ReportsIntro" xml:space="preserve"><value>Management reports built from the saved payslips. Each one can be printed or exported to Excel.</value></data>
+  <data name="PrintPage" xml:space="preserve"><value>Print</value></data>
+  <data name="AllItems" xml:space="preserve"><value>All</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Report.MonthlyTrend" xml:space="preserve"><value>Monthly trend</value></data>
+  <data name="Report.MonthlyTrendHint" xml:space="preserve"><value>Gross pay, deductions and net pay for each month of a year.</value></data>
+  <data name="Report.BranchSummary" xml:space="preserve"><value>Payroll by branch</value></data>
+  <data name="Report.BranchSummaryHint" xml:space="preserve"><value>Headcount, gross pay, deductions and net pay for each branch in a month.</value></data>
+  <data name="Report.ComponentSummary" xml:space="preserve"><value>Earnings and deductions summary</value></data>
+  <data name="Report.ComponentSummaryHint" xml:space="preserve"><value>How much was paid or deducted for each component in a month, and its share of the total.</value></data>
+  <data name="Report.CompanyCost" xml:space="preserve"><value>Company cost</value></data>
+  <data name="Report.CompanyCostHint" xml:space="preserve"><value>Gross pay plus the company's insurance share, per branch and per employee. Administrators only.</value></data>
+  <data name="AvgNet" xml:space="preserve"><value>Average net</value></data>
+  <data name="ShareOfTotal" xml:space="preserve"><value>Share</value></data>
+  <data name="TotalCost" xml:space="preserve"><value>Total company cost</value></data>
+  <data name="ByBranch" xml:space="preserve"><value>By branch</value></data>
+  <data name="ByEmployee" xml:space="preserve"><value>By employee</value></data>
+  <data name="ReportProvisional" xml:space="preserve"><value>This month is not approved yet, so these figures can still change.</value></data>
+  <data name="CompanyCostNote" xml:space="preserve"><value>Company cost = gross pay (including allowances such as company-borne tax) + the company's social and medical insurance share in effect on the last day of the month.</value></data>
+  <data name="CompanyCostMissingShare" xml:space="preserve"><value>{0} employee(s) have no company insurance share recorded and are counted with zero.</value></data>
+  <data name="ReportNoData" xml:space="preserve"><value>There is nothing to report for this selection.</value></data>
+  <data name="ReportNoMonths" xml:space="preserve"><value>No month has been calculated yet. Calculate a month in the payroll run first.</value></data>
+  <data name="AuditLog" xml:space="preserve"><value>Audit log</value></data>
+  <data name="AuditIntro" xml:space="preserve"><value>Who changed what, and when. Entries cannot be edited or deleted from the application.</value></data>
+  <data name="DateFrom" xml:space="preserve"><value>From date</value></data>
+  <data name="DateTo" xml:space="preserve"><value>To date</value></data>
+  <data name="User" xml:space="preserve"><value>User</value></data>
+  <data name="AuditAction" xml:space="preserve"><value>Action</value></data>
+  <data name="AuditEntity" xml:space="preserve"><value>Record type</value></data>
+  <data name="AuditText" xml:space="preserve"><value>Search in values</value></data>
+  <data name="AuditDetails" xml:space="preserve"><value>Changes</value></data>
+  <data name="AuditShow" xml:space="preserve"><value>Show changes</value></data>
+  <data name="AuditBefore" xml:space="preserve"><value>Before</value></data>
+  <data name="AuditAfter" xml:space="preserve"><value>After</value></data>
+  <data name="KpiActiveEmployees" xml:space="preserve"><value>Active employees</value></data>
+  <data name="KpiNet" xml:space="preserve"><value>Net pay</value></data>
+  <data name="KpiNeedReview" xml:space="preserve"><value>Payslips with warnings</value></data>
+  <data name="KpiNegativeNet" xml:space="preserve"><value>Negative net pay</value></data>
+  <data name="KpiTrend" xml:space="preserve"><value>Net pay, latest months</value></data>
+  <data name="KpiPending" xml:space="preserve"><value>Months that need action</value></data>
+  <data name="KpiReviewApprove" xml:space="preserve"><value>Review and approve</value></data>
+  <data name="KpiAllDone" xml:space="preserve"><value>Nothing is waiting. Every month is approved.</value></data>
+  <data name="EmployeeLoginDisabledNote" xml:space="preserve"><value>This employee is inactive, so their login was disabled. Re-activating the employee does not switch the login back on: do that on the Users screen when needed.</value></data>
+  <data name="ErrorTitle" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>An error occurred while processing your request. Try again, and contact the administrator if it keeps happening.</value></data>
+  <data name="ErrorNotFoundTitle" xml:space="preserve"><value>Page not found</value></data>
+  <data name="ErrorNotFound" xml:space="preserve"><value>The page you are looking for does not exist, or it is not available to you.</value></data>
+  <data name="RequestId" xml:space="preserve"><value>Request ID</value></data>
+  <data name="Id.DefaultError" xml:space="preserve"><value>An unexpected error occurred.</value></data>
+  <data name="Id.ConcurrencyFailure" xml:space="preserve"><value>The record was changed by someone else. Reload the page and try again.</value></data>
+  <data name="Id.PasswordMismatch" xml:space="preserve"><value>The password is incorrect.</value></data>
+  <data name="Id.InvalidUserName" xml:space="preserve"><value>The user name "{0}" is not valid.</value></data>
+  <data name="Id.InvalidEmail" xml:space="preserve"><value>The email "{0}" is not valid.</value></data>
+  <data name="Id.DuplicateUserName" xml:space="preserve"><value>"{0}" is already taken.</value></data>
+  <data name="Id.DuplicateEmail" xml:space="preserve"><value>The email "{0}" is already used by another user.</value></data>
+  <data name="Id.PasswordTooShort" xml:space="preserve"><value>The password must be at least {0} characters long.</value></data>
+  <data name="Id.PasswordRequiresUniqueChars" xml:space="preserve"><value>The password must use at least {0} different characters.</value></data>
+  <data name="Id.PasswordRequiresNonAlphanumeric" xml:space="preserve"><value>The password must contain at least one symbol, for example ! @ #.</value></data>
+  <data name="Id.PasswordRequiresDigit" xml:space="preserve"><value>The password must contain at least one digit.</value></data>
+  <data name="Id.PasswordRequiresLower" xml:space="preserve"><value>The password must contain at least one lowercase letter.</value></data>
+  <data name="Id.PasswordRequiresUpper" xml:space="preserve"><value>The password must contain at least one uppercase letter.</value></data>
+</root>

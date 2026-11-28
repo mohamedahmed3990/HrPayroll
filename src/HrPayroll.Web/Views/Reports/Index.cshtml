@@ -1,0 +1,42 @@
+@model HrPayroll.Web.ViewModels.ReportsIndexViewModel
+@{ ViewData["Title"] = T["Reports"].Value; }
+<h1 class="h3 mb-1">@T["Reports"]</h1>
+<p class="text-muted">@T["ReportsIntro"]</p>
+
+<div class="row g-3">
+    <div class="col-md-6 col-xl-4">
+        <a class="card shadow-sm h-100 text-decoration-none text-body report-card" asp-action="Trend">
+            <div class="card-body">
+                <h2 class="h6 text-primary">@T["Report.MonthlyTrend"]</h2>
+                <p class="text-muted small mb-0">@T["Report.MonthlyTrendHint"]</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <a class="card shadow-sm h-100 text-decoration-none text-body report-card" asp-action="BranchSummary">
+            <div class="card-body">
+                <h2 class="h6 text-primary">@T["Report.BranchSummary"]</h2>
+                <p class="text-muted small mb-0">@T["Report.BranchSummaryHint"]</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <a class="card shadow-sm h-100 text-decoration-none text-body report-card" asp-action="ComponentSummary">
+            <div class="card-body">
+                <h2 class="h6 text-primary">@T["Report.ComponentSummary"]</h2>
+                <p class="text-muted small mb-0">@T["Report.ComponentSummaryHint"]</p>
+            </div>
+        </a>
+    </div>
+    @if (Model.CanSeeCompanyCost)
+    {
+        <div class="col-md-6 col-xl-4">
+            <a class="card shadow-sm h-100 text-decoration-none text-body report-card" asp-action="CompanyCost">
+                <div class="card-body">
+                    <h2 class="h6 text-primary">@T["Report.CompanyCost"]</h2>
+                    <p class="text-muted small mb-0">@T["Report.CompanyCostHint"]</p>
+                </div>
+            </a>
+        </div>
+    }
+</div>

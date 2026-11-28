@@ -1,0 +1,137 @@
+@using HrPayroll.DAL.Enums
+@model HrPayroll.Web.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = T["Dashboard"].Value;
+    var name = User.FindFirst("FullName")?.Value ?? User.Identity?.Name;
+    var latest = Model.My?.Latest;
+    var d = Model.Dashboard;
+    var k = d.Latest;
+    string Money(decimal v) => v < 0 ? "-" + (-v).ToString("N2") : v.ToString("N2");
+    string Badge(PeriodStatus s) => s switch { PeriodStatus.Open => "bg-primary", PeriodStatus.Calculated => "bg-info text-dark", PeriodStatus.Approved => "bg-success", _ => "bg-dark" };
+    var maxBar = d.Trend.Count == 0 ? 1m : Math.Max(1m, d.Trend.Max(t => Math.Abs(t.Net)));
+}
+<h1 class="h3 mb-1">@T["Hello"], @name</h1>
+<p class="text-muted">@T["DashboardIntro"]</p>
+
+@* ---------- staff: headcount and payroll figures (only what the role may see) ---------- *@
+@if (Model.ShowEmployees || Model.ShowPayroll)
+{
+    <div class="row g-3 mb-4">
+        @if (Model.ShowEmployees && d.ActiveEmployees.HasValue)
+        {
+            <div class="col-6 col-lg-3">
+                <div class="card shadow-sm h-100 kpi"><div class="card-body">
+                    <div class="text-muted small">@T["KpiActiveEmployees"]</div>
+                    <div class="kpi-value">@d.ActiveEmployees</div>
+                    <div class="text-muted small">@d.Branches @T["Branches"]</div>
+                </div></div>
+            </div>
+        }
+        @if (Model.ShowPayroll && k != null)
+        {
+            <div class="col-6 col-lg-3">
+                <div class="card shadow-sm h-100 kpi"><div class="card-body">
+                    <div class="text-muted small">@T["KpiNet"] - @T["Month." + k.Month] @k.Year</div>
+                    <div class="kpi-value @(k.Net < 0 ? "text-danger" : "")" dir="ltr">@Money(k.Net)</div>
+                    <span class="badge @Badge(k.Status)">@T["PStatus." + k.Status]</span>
+                </div></div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card shadow-sm h-100 kpi"><div class="card-body">
+                    <div class="text-muted small">@T["Gross"]</div>
+                    <div class="kpi-value" dir="ltr">@Money(k.Gross)</div>
+                    <div class="text-muted small">@T["TotalDeductions"]: <span dir="ltr">@Money(k.Deductions)</span></div>
+                </div></div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card shadow-sm h-100 kpi"><div class="card-body">
+                    <div class="text-muted small">@T["KpiNeedReview"]</div>
+                    <div class="kpi-value @(k.WarningCount > 0 ? "text-warning-emphasis" : "")">@k.WarningCount</div>
+                    <div class="text-muted small">@T["KpiNegativeNet"]: @k.NegativeNetCount</div>
+                </div></div>
+            </div>
+        }
+    </div>
+
+    <div class="row g-3 mb-4">
+        @if (Model.ShowPayroll && d.Trend.Count > 0)
+        {
+            <div class="col-lg-7">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">@T["KpiTrend"]</div>
+                    <div class="card-body">
+                        @foreach (var t in d.Trend)
+                        {
+                            var pct = (int)Math.Round(Math.Abs(t.Net) / maxBar * 100m);
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="trend-label small text-muted">@T["Month." + t.Month] @t.Year</div>
+                                <div class="flex-grow-1 trend-track"><div class="trend-bar @(t.Net < 0 ? "trend-neg" : "")" style="width:@(Math.Max(pct, 1))%"></div></div>
+                                <div class="trend-value small fw-semibold @(t.Net < 0 ? "text-danger" : "")" dir="ltr">@Money(t.Net)</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+        @if (Model.ShowPayroll)
+        {
+            <div class="col-lg-5">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">@T["KpiPending"]</div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var p in d.Pending)
+                        {
+                            <li class="list-group-item d-flex align-items-center gap-2">
+                                <span class="fw-semibold">@T["Month." + p.Month] @p.Year</span>
+                                <span class="badge @Badge(p.Status)">@T["PStatus." + p.Status]</span>
+                                <span class="ms-auto d-flex gap-2">
+                                    @if (p.Status == PeriodStatus.Open && Model.CanOpenMonthly)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-controller="MonthlyInputs" asp-action="Grid" asp-route-id="@p.PeriodId">@T["MonthlyInputs"]</a>
+                                    }
+                                    @if (Model.CanOpenPayroll)
+                                    {
+                                        <a class="btn btn-sm btn-outline-primary" asp-controller="Payroll" asp-action="Sheet" asp-route-id="@p.PeriodId">@(p.Status == PeriodStatus.Calculated ? T["KpiReviewApprove"] : T["PayrollRun"])</a>
+                                    }
+                                </span>
+                            </li>
+                        }
+                        @if (d.Pending.Count == 0)
+                        {
+                            <li class="list-group-item text-muted">@T["KpiAllDone"]</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@* ---------- the employee's own latest payslip ---------- *@
+@if (Model.ShowMyPay && Model.My != null)
+{
+    <div class="card shadow-sm" style="max-width: 520px">
+        <div class="card-body">
+            <div class="text-muted small mb-1">@T["LatestPayslip"]</div>
+            @if (latest != null)
+            {
+                <div class="d-flex justify-content-between align-items-end">
+                    <div>
+                        <div class="fw-semibold">@T["Month." + latest.Month] @latest.Year</div>
+                        <div class="text-muted small">@T["Net"]</div>
+                    </div>
+                    <div class="h3 mb-0 @(latest.Net < 0 ? "text-danger" : "")" dir="ltr">@Money(latest.Net)</div>
+                </div>
+                <div class="mt-3 d-flex gap-2">
+                    <a class="btn btn-primary btn-sm" asp-controller="MyPay" asp-action="Payslip" asp-route-id="@latest.PeriodId">@T["ViewPayslip"]</a>
+                    <a class="btn btn-outline-secondary btn-sm" asp-controller="MyPay" asp-action="Index">@T["PayslipHistory"]</a>
+                </div>
+            }
+            else
+            {
+                <div class="text-muted">@T["NoPayslipsYet"]</div>
+                <a class="btn btn-outline-secondary btn-sm mt-2" asp-controller="MyPay" asp-action="Index">@T["MyPay"]</a>
+            }
+        </div>
+    </div>
+}
