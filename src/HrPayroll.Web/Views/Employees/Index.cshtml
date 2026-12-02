@@ -10,6 +10,7 @@
 </div>
 
 <form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="pageSize" value="@Model.Pager.PageSize" />
     <div class="col-md-4">
         <input class="form-control" name="search" value="@Model.Search" placeholder="@T["SearchEmployeeHint"]" />
     </div>
@@ -66,8 +67,12 @@
             </tbody>
         </table>
     </div>
-    <div class="card-footer d-flex align-items-center bg-white">
-        <span class="text-muted small">@T["Total"]: @Model.Result.TotalCount</span>
+    <div class="card-footer d-flex flex-wrap align-items-center gap-2 bg-white">
+        @{
+            var shownFrom = Model.Result.TotalCount == 0 ? 0 : (Model.Result.Page - 1) * Model.Result.PageSize + 1;
+            var shownTo = Model.Result.TotalCount == 0 ? 0 : shownFrom + Model.Result.Items.Count - 1;
+        }
+        <span class="text-muted small">@string.Format(T["PagerShowing"].Value, shownFrom, shownTo, Model.Result.TotalCount)</span>
         <div class="ms-auto"><partial name="_Pager" model="Model.Pager" /></div>
     </div>
 </div>

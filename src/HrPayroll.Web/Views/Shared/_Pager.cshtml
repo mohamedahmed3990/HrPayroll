@@ -10,26 +10,47 @@
     var first = Math.Max(1, Model.Page - 2);
     var last = Math.Min(Model.TotalPages, Model.Page + 2);
 }
-@if (Model.TotalPages > 1)
-{
-    <nav aria-label="pager">
-        <ul class="pagination pagination-sm mb-0">
-            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" href="@Link(Model.Page - 1)">&laquo;</a></li>
-            @if (first > 1)
+<div class="d-flex flex-wrap align-items-center gap-2">
+    @if (Model.PageSize is { } size)
+    {
+        @* Rows per page (same choices as the in-browser pager); changing it reloads from page 1 with the same filters *@
+        <form method="get" class="mb-0">
+            @foreach (var kv in Model.Route.Where(kv => kv.Key != "pageSize"))
             {
-                <li class="page-item"><a class="page-link" href="@Link(1)">1</a></li>
-                @if (first > 2) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+                <input type="hidden" name="@kv.Key" value="@kv.Value" />
             }
-            @for (var p = first; p <= last; p++)
-            {
-                <li class="page-item @(p == Model.Page ? "active" : "")"><a class="page-link" href="@Link(p)">@p</a></li>
-            }
-            @if (last < Model.TotalPages)
-            {
-                @if (last < Model.TotalPages - 1) { <li class="page-item disabled"><span class="page-link">…</span></li> }
-                <li class="page-item"><a class="page-link" href="@Link(Model.TotalPages)">@Model.TotalPages</a></li>
-            }
-            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" href="@Link(Model.Page + 1)">&raquo;</a></li>
-        </ul>
-    </nav>
-}
+            <label class="small text-muted d-flex align-items-center gap-1 mb-0">
+                @T["PagerRowsPerPage"]
+                <select class="form-select form-select-sm w-auto" name="pageSize" onchange="this.form.submit()">
+                    @foreach (var s in HrPayroll.Web.ViewModels.PagerModel.PageSizes)
+                    {
+                        <option value="@s" selected="@(s == size)">@(s == 0 ? T["PagerAll"].Value : s.ToString())</option>
+                    }
+                </select>
+            </label>
+        </form>
+    }
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="pager">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" href="@Link(Model.Page - 1)">&laquo;</a></li>
+                @if (first > 1)
+                {
+                    <li class="page-item"><a class="page-link" href="@Link(1)">1</a></li>
+                    @if (first > 2) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+                }
+                @for (var p = first; p <= last; p++)
+                {
+                    <li class="page-item @(p == Model.Page ? "active" : "")"><a class="page-link" href="@Link(p)">@p</a></li>
+                }
+                @if (last < Model.TotalPages)
+                {
+                    @if (last < Model.TotalPages - 1) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+                    <li class="page-item"><a class="page-link" href="@Link(Model.TotalPages)">@Model.TotalPages</a></li>
+                }
+                <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" href="@Link(Model.Page + 1)">&raquo;</a></li>
+            </ul>
+        </nav>
+    }
+</div>

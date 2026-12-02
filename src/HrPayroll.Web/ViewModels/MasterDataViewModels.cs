@@ -13,6 +13,14 @@ public class PagerModel
     public string Action { get; set; } = "Index";
     /// <summary>Current filters, carried into every page link.</summary>
     public Dictionary<string, string> Route { get; set; } = new();
+
+    /// <summary>The same choices as the in-browser pager (site.js); 0 = all rows.</summary>
+    public static readonly int[] PageSizes = { 10, 25, 50, 0 };
+    public const int DefaultPageSize = 10;
+    /// <summary>The selected rows-per-page (0 = all). Null hides the rows-per-page selector.</summary>
+    public int? PageSize { get; set; }
+
+    public static int NormalizePageSize(int? size) => size is { } s && PageSizes.Contains(s) ? s : DefaultPageSize;
 }
 
 // ---------- Branches ----------

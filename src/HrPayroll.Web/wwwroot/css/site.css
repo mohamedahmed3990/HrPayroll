@@ -15,6 +15,9 @@ body { background: #f4f6f9; font-family: "Segoe UI", Tahoma, Arial, sans-serif; 
 .sidebar .nav-section { padding: 1rem 1rem .35rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: rgba(255,255,255,.55); }
 .perm-matrix th, .perm-matrix td { white-space: nowrap; }
 .perm-matrix td:first-child { white-space: normal; }
+/* An error summary with no errors yet (asp-validation-summary="All" always renders it) stays hidden until there is
+   something to show; client-side validation swaps the class to validation-summary-errors when it fills it in. */
+.validation-summary-valid { display: none; }
 
 /* ---------- Tables: every column centred, client-side pagination (site.js) ---------- */
 /* !important so it also wins over Bootstrap's text-start / text-end utilities used in the views */

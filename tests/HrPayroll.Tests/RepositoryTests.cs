@@ -50,6 +50,21 @@ public class RepositoryTests
     }
 
     [Fact]
+    public async Task Page_size_zero_returns_every_employee_on_one_page()
+    {
+        var (_, uow) = Create();
+        await SeedAsync(uow);
+
+        var page = await uow.Employees.GetPagedAsync(null, null, null, page: 3, pageSize: 0);   // "All"
+
+        Assert.Equal(25, page.TotalCount);
+        Assert.Equal(25, page.Items.Count);
+        Assert.Equal(1, page.Page);
+        Assert.Equal(1, page.TotalPages);
+        Assert.Equal("E001", page.Items[0].Code);
+    }
+
+    [Fact]
     public async Task Search_and_branch_and_active_filters_combine()
     {
         var (_, uow) = Create();

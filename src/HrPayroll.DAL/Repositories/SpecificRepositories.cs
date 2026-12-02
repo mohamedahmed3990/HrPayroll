@@ -14,7 +14,8 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
     public async Task<PagedResult<Employee>> GetPagedAsync(string? search, int? branchId, bool? isActive, int page, int pageSize)
     {
         page = Math.Max(page, 1);
-        pageSize = Math.Clamp(pageSize, 1, 200);
+        var all = pageSize <= 0;                  // 0 = every matching employee on one page
+        if (!all) pageSize = Math.Clamp(pageSize, 1, 200);
 
         var q = Set.AsNoTracking().Include(e => e.Branch).AsQueryable();
         if (!string.IsNullOrWhiteSpace(search))
@@ -27,6 +28,11 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
         if (isActive.HasValue) q = q.Where(e => e.IsActive == isActive.Value);
 
         var total = await q.CountAsync();
+        if (all)
+        {
+            var everyone = await q.OrderBy(e => e.Code).ToListAsync();
+            return new PagedResult<Employee> { Items = everyone, TotalCount = total, Page = 1, PageSize = Math.Max(total, 1) };
+        }
         var items = await q.OrderBy(e => e.Code).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
         return new PagedResult<Employee> { Items = items, TotalCount = total, Page = page, PageSize = pageSize };
     }

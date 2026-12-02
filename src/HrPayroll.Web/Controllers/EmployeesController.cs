@@ -32,16 +32,17 @@ public class EmployeesController : Controller
     // ---------- list ----------
 
     [HasPermission(Permissions.EmployeesView)]
-    public async Task<IActionResult> Index(string? search, int? branchId, string status = "active", int page = 1)
+    public async Task<IActionResult> Index(string? search, int? branchId, string status = "active", int page = 1, int? pageSize = null)
     {
+        var size = PagerModel.NormalizePageSize(pageSize);
         var filter = new EmployeeFilterDto
         {
-            Search = search, BranchId = branchId, Page = page,
+            Search = search, BranchId = branchId, Page = page, PageSize = size,
             IsActive = status switch { "inactive" => false, "all" => null, _ => true }
         };
         var result = await _employees.GetPagedAsync(filter);
 
-        var route = new Dictionary<string, string> { ["status"] = status };
+        var route = new Dictionary<string, string> { ["status"] = status, ["pageSize"] = size.ToString() };
         if (!string.IsNullOrWhiteSpace(search)) route["search"] = search;
         if (branchId.HasValue) route["branchId"] = branchId.Value.ToString();
 
@@ -50,7 +51,11 @@ public class EmployeesController : Controller
             Result = result, Search = search, BranchId = branchId, Status = status,
             BranchOptions = (await _branches.GetOptionsAsync(branchId)).Select(b => new SelectListItem(b.Text, b.Id.ToString(), b.Id == branchId)).ToList(),
             CanEdit = await _permissions.HasPermissionAsync(User, Permissions.EmployeesEdit),
-            Pager = new PagerModel { Page = result.Page, TotalPages = result.TotalPages, TotalCount = result.TotalCount, Route = route }
+            Pager = new PagerModel
+            {
+                Page = result.Page, TotalPages = result.TotalPages, TotalCount = result.TotalCount, Route = route,
+                PageSize = size
+            }
         });
     }
 
