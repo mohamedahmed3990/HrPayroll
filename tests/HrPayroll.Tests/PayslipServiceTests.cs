@@ -173,7 +173,9 @@ public class PayslipServiceTests
         await e.Payroll.ApproveAsync(e.PeriodId);
 
         // pay edited afterwards, component renamed afterwards, employee renamed afterwards
-        await new EmployeeService(e.Uow, new TestAudit()).SaveComponentsAsync(e.A.Id, new DateTime(2026, 11, 25), new() { [e.Comp["basic_salary"]] = 99999 });
+        var employees = new EmployeeService(e.Uow, new TestAudit());
+        Assert.Contains("Err_PayDateInClosedMonth", (await employees.SaveComponentsAsync(e.A.Id, new DateTime(2026, 11, 25), new() { [e.Comp["basic_salary"]] = 99999 })).Errors);
+        await employees.SaveComponentsAsync(e.A.Id, new DateTime(2026, 12, 1), new() { [e.Comp["basic_salary"]] = 99999 });
         (await e.Db.PayComponents.SingleAsync(c => c.Code == "basic_salary")).NameEn = "Renamed later";
         (await e.Db.Employees.SingleAsync(x => x.Code == "A")).NameEn = "Renamed employee";
         await e.Db.SaveChangesAsync();

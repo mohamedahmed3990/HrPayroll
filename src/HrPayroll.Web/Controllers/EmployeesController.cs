@@ -83,8 +83,11 @@ public class EmployeesController : Controller
         var result = await _employees.SaveComponentsAsync(vm.Id, vm.EffectiveFrom.Value, amounts);
 
         if (!result.Succeeded) TempData["Error"] = string.Join(" ", result.Errors.Select(e => _t[e].Value));
-        else if (result.Value == 0) TempData["Success"] = _t["NoChanges"].Value;
-        else TempData["Success"] = _t["ComponentsUpdated", result.Value].Value;
+        else if (result.Value!.Count == 0) TempData["Success"] = _t["NoChanges"].Value;
+        else TempData["Success"] = _t["ComponentsUpdated", result.Value.Count].Value + ": "
+            + string.Join(" | ", result.Value.Select(v => v.EffectiveTo == null
+                ? _t["ValueSavedOpen", v.Name, v.Amount.ToString("N2"), v.EffectiveFrom.ToString("yyyy-MM-dd")].Value
+                : _t["ValueSavedRange", v.Name, v.Amount.ToString("N2"), v.EffectiveFrom.ToString("yyyy-MM-dd"), v.EffectiveTo.Value.ToString("yyyy-MM-dd")].Value));
         return RedirectToAction(nameof(Details), new { id = vm.Id });
     }
 

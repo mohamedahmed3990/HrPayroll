@@ -20,7 +20,8 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
         if (!string.IsNullOrWhiteSpace(search))
         {
             var s = search.Trim();
-            q = q.Where(e => e.Code.Contains(s) || e.NameAr.Contains(s) || (e.NameEn != null && e.NameEn.Contains(s)));
+            q = q.Where(e => e.Code.Contains(s) || e.NameAr.Contains(s) || (e.NameEn != null && e.NameEn.Contains(s))
+                             || (e.AccountNumber != null && e.AccountNumber.Contains(s)));
         }
         if (branchId.HasValue) q = q.Where(e => e.BranchId == branchId.Value);
         if (isActive.HasValue) q = q.Where(e => e.IsActive == isActive.Value);
@@ -43,6 +44,14 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
 
     public Task<bool> CodeExistsAsync(string code, int? excludeId = null) =>
         Set.AnyAsync(e => e.Code == code && (excludeId == null || e.Id != excludeId));
+
+    public Task<bool> AccountNumberExistsAsync(string accountNumber, int? excludeId = null)
+    {
+        var key = accountNumber.Replace(" ", "").Replace("-", "").ToUpperInvariant();
+        return Set.AnyAsync(e => e.AccountNumber != null
+                                 && e.AccountNumber.Replace(" ", "").Replace("-", "").ToUpper() == key
+                                 && (excludeId == null || e.Id != excludeId));
+    }
 
     /// <summary>Next sequential numeric code (max existing numeric code + 1), zero-padded to 4 digits.</summary>
     public async Task<string> GenerateNextCodeAsync()

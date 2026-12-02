@@ -2,6 +2,7 @@ using System.Globalization;
 using ClosedXML.Excel;
 using HrPayroll.BLL.Common;
 using HrPayroll.BLL.Dtos;
+using HrPayroll.BLL.Payroll;
 using HrPayroll.BLL.Services.Interfaces;
 using HrPayroll.DAL.Entities;
 using HrPayroll.DAL.Enums;
@@ -85,6 +86,8 @@ public class EmployeeImportService : IEmployeeImportService
                                .ToDictionary(g => g.Key, g => g.ToList());
             var byCode = new Dictionary<string, Employee>(existingByCode);   // existing + created in this run
             var seen = new HashSet<string>();
+            var effectiveFrom = options.EffectiveFrom.Date;
+            var closedThrough = PayrollRules.ClosedThrough(await _uow.Periods.GetAllAsync());
 
             int Col(string h) => headers[NameHelper.Normalize(h)];
             var lastRow = sheet.LastRowUsed()?.RowNumber() ?? 1;
@@ -125,6 +128,18 @@ public class EmployeeImportService : IEmployeeImportService
                     var wrongSign = (comp.Kind == ComponentKind.Earning && amount < 0) || (comp.Kind == ComponentKind.Deduction && amount > 0);
                     if (wrongSign) warnings.Add(new ImportMessageDto { Row = r, Key = "Imp_SignWarning", Arg = header });
                     values.Add((comp, Math.Abs(amount.Value)));
+                }
+
+                // A pay value starting in an approved or locked month would contradict payslips that are already final.
+                // Only rows that would actually change something are refused, so re-importing an unchanged file is harmless.
+                if (closedThrough != null && effectiveFrom <= closedThrough && !string.IsNullOrEmpty(code))
+                {
+                    var existing = byCode.GetValueOrDefault(code);
+                    var willWrite = existing == null || options.UpdateExisting;
+                    if (willWrite && values.Any(v => ComponentHistory.WouldChange(
+                            existing == null ? Enumerable.Empty<EmployeeComponent>() : existingRows.GetValueOrDefault((existing.Id, v.Comp.Id)) ?? new List<EmployeeComponent>(),
+                            effectiveFrom, Math.Round(v.Amount, 2))))
+                        Err("Imp_PayDateInClosedMonth", closedThrough.Value.ToString("yyyy-MM-dd"));
                 }
 
                 if (errors.Count > 0)

@@ -58,6 +58,15 @@
                 </div>
             </div>
 
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" asp-for="AccountNumber"></label>
+                    <input class="form-control" asp-for="AccountNumber" dir="ltr" maxlength="50" autocomplete="off" />
+                    <div class="form-text">@T["AccountNumberHint"]</div>
+                    <span asp-validation-for="AccountNumber" class="text-danger small"></span>
+                </div>
+            </div>
+
             <div class="form-check form-switch mb-4">
                 <input class="form-check-input" asp-for="IsActive" />
                 <label class="form-check-label" asp-for="IsActive"></label>

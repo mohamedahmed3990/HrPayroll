@@ -34,7 +34,7 @@
             <thead class="table-light">
                 <tr>
                     <th>@T["Code"]</th><th>@T["Name"]</th><th>@T["Branch"]</th><th>@T["HireDate"]</th>
-                    <th class="text-end">@T["InsuredSalary"]</th><th>@T["Status"]</th><th class="text-end">@T["Actions"]</th>
+                    <th class="text-end">@T["InsuredSalary"]</th><th>@T["AccountNumber"]</th><th>@T["Status"]</th><th class="text-end">@T["Actions"]</th>
                 </tr>
             </thead>
             <tbody>
@@ -46,6 +46,7 @@
                     <td>@e.BranchName</td>
                     <td>@e.HireDate.ToString("yyyy-MM-dd")</td>
                     <td class="text-end">@e.InsuredSalary.ToString("N2")</td>
+                    <td><span dir="ltr">@(e.AccountNumber ?? "-")</span></td>
                     <td>
                         <span class="badge @(e.IsActive ? "bg-success" : "bg-secondary")">@(e.IsActive ? T["Active"] : T["Inactive"])</span>
                     </td>
@@ -60,7 +61,7 @@
             }
             @if (Model.Result.Items.Count == 0)
             {
-                <tr><td colspan="7" class="text-center text-muted py-4">@T["NoResults"]</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-4">@T["NoResults"]</td></tr>
             }
             </tbody>
         </table>

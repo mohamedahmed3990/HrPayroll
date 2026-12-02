@@ -45,6 +45,7 @@ public class EmployeeListItemDto
     public string BranchName { get; set; } = string.Empty;
     public DateTime HireDate { get; set; }
     public decimal InsuredSalary { get; set; }
+    public string? AccountNumber { get; set; }
     public bool IsActive { get; set; }
     public bool HasLogin { get; set; }
 }
@@ -58,6 +59,7 @@ public class EmployeeFormDto
     public int BranchId { get; set; }
     public DateTime HireDate { get; set; } = DateTime.Today;
     public decimal InsuredSalary { get; set; }
+    public string? AccountNumber { get; set; }
     public bool IsActive { get; set; } = true;
 }
 
@@ -71,7 +73,15 @@ public class ComponentValueDto
     public decimal Amount { get; set; }
     /// <summary>Start date of the value in effect; null when no value has ever been set.</summary>
     public DateTime? EffectiveFrom { get; set; }
+    /// <summary>End date of the value in effect; null when it has no end.</summary>
+    public DateTime? EffectiveTo { get; set; }
+    /// <summary>The next value already scheduled to start later, if any.</summary>
+    public decimal? NextAmount { get; set; }
+    public DateTime? NextEffectiveFrom { get; set; }
 }
+
+/// <summary>Where a value sits relative to today: already ended, in effect now, or starting later.</summary>
+public enum ValueTiming { Past, Current, Scheduled }
 
 public class ComponentHistoryRowDto
 {
@@ -80,6 +90,7 @@ public class ComponentHistoryRowDto
     public decimal Amount { get; set; }
     public DateTime EffectiveFrom { get; set; }
     public DateTime? EffectiveTo { get; set; }
+    public ValueTiming Timing { get; set; }
     public string? ChangedBy { get; set; }
     public DateTime ChangedAt { get; set; }
 }
@@ -92,6 +103,15 @@ public class EmployeeDetailsDto
     public bool HasLogin { get; set; }
     public List<ComponentValueDto> Components { get; set; } = new();
     public List<ComponentHistoryRowDto> History { get; set; } = new();
+}
+
+/// <summary>One value recorded by a save, with the dates it now covers (EffectiveTo null = no end).</summary>
+public class SavedComponentValueDto
+{
+    public string Name { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public DateTime EffectiveFrom { get; set; }
+    public DateTime? EffectiveTo { get; set; }
 }
 
 // ---------- Excel import ----------

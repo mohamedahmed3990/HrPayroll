@@ -109,6 +109,10 @@
   <data name="Branch" xml:space="preserve"><value>Branch</value></data>
   <data name="HireDate" xml:space="preserve"><value>Hire date</value></data>
   <data name="InsuredSalary" xml:space="preserve"><value>Insured salary</value></data>
+  <data name="AccountNumber" xml:space="preserve"><value>Account number</value></data>
+  <data name="AccountNumberHint" xml:space="preserve"><value>Bank account number or IBAN the salary is paid to. Optional.</value></data>
+  <data name="Err_AccountNumberFormat" xml:space="preserve"><value>The account number may contain only English letters, digits, spaces and dashes, with at most 34 letters and digits.</value></data>
+  <data name="Err_AccountNumberExists" xml:space="preserve"><value>This account number already belongs to another employee.</value></data>
   <data name="InsuredSalaryHint" xml:space="preserve"><value>Basis of social insurance. It is not part of gross pay.</value></data>
   <data name="HasLogin" xml:space="preserve"><value>Has login</value></data>
   <data name="SearchEmployeeHint" xml:space="preserve"><value>Search by code or name</value></data>
@@ -143,6 +147,12 @@
   <data name="SaveComponents" xml:space="preserve"><value>Save changes</value></data>
   <data name="ComponentsHint" xml:space="preserve"><value>Enter the new amounts and the date they start. Earlier months keep their old values. Leave a value as it is to keep it.</value></data>
   <data name="ComponentsUpdated" xml:space="preserve"><value>{0} value(s) updated</value></data>
+  <data name="ValueSavedRange" xml:space="preserve"><value>{0} = {1} from {2} to {3}</value></data>
+  <data name="ValueSavedOpen" xml:space="preserve"><value>{0} = {1} from {2} (no end date)</value></data>
+  <data name="ScheduledChange" xml:space="preserve"><value>Scheduled change</value></data>
+  <data name="Timing.Past" xml:space="preserve"><value>Past</value></data>
+  <data name="Timing.Current" xml:space="preserve"><value>Current</value></data>
+  <data name="Timing.Scheduled" xml:space="preserve"><value>Scheduled</value></data>
   <data name="NoChanges" xml:space="preserve"><value>No changes to save</value></data>
 
   <!-- Excel import -->
@@ -173,6 +183,7 @@
   <data name="Imp_NameMissing" xml:space="preserve"><value>The employee name is empty.</value></data>
   <data name="Imp_BranchUnknown" xml:space="preserve"><value>Unknown branch:</value></data>
   <data name="Imp_HireDateInvalid" xml:space="preserve"><value>The hire date is missing or invalid.</value></data>
+  <data name="Imp_PayDateInClosedMonth" xml:space="preserve"><value>Row skipped: the effective date falls in an approved or locked month. Use a date after the last closed day, or reopen the month. Last closed day:</value></data>
   <data name="Imp_AmountInvalid" xml:space="preserve"><value>Invalid number in:</value></data>
   <data name="Imp_SignWarning" xml:space="preserve"><value>Unexpected sign, the absolute value was used:</value></data>
   <data name="Imp_ExistingSkipped" xml:space="preserve"><value>The employee already exists and was left unchanged:</value></data>
@@ -187,6 +198,7 @@
   <data name="Err_NegativeAmount" xml:space="preserve"><value>The amount cannot be negative</value></data>
   <data name="Err_ComponentInvalid" xml:space="preserve"><value>Unknown pay component</value></data>
   <data name="Err_DateRequired" xml:space="preserve"><value>Enter a date</value></data>
+  <data name="Err_PayDateInClosedMonth" xml:space="preserve"><value>Nothing was saved: this effective date falls in a month that is already approved or locked. Choose a date after that month, or unapprove/unlock the month first.</value></data>
   <data name="Err_HireDate" xml:space="preserve"><value>The hire date is not valid</value></data>
   <data name="Err_InvalidFile" xml:space="preserve"><value>Choose a valid .xlsx file (up to 10 MB)</value></data>
   <data name="Err_FileUnreadable" xml:space="preserve"><value>The file could not be read</value></data>

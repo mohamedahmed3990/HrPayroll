@@ -12,6 +12,11 @@ public interface IEmployeeRepository : IGenericRepository<Employee>
     /// <summary>Employee with Branch and fixed components (and each component definition).</summary>
     Task<Employee?> GetWithComponentsAsync(int id);
     Task<bool> CodeExistsAsync(string code, int? excludeId = null);
+    /// <summary>
+    /// True when another (not deleted) employee already has this account number. Spaces, dashes and letter case are
+    /// ignored, so "EG38 0019-0005" and "eg3800190005" are the same account.
+    /// </summary>
+    Task<bool> AccountNumberExistsAsync(string accountNumber, int? excludeId = null);
     Task<string> GenerateNextCodeAsync();
     /// <summary>Active employees, used when building a payroll period.</summary>
     Task<List<Employee>> GetActiveWithComponentsAsync();

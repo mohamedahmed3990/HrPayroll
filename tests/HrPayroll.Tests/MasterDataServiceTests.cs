@@ -83,6 +83,57 @@ public class MasterDataServiceTests
         new() { Code = code, NameAr = "موظف", BranchId = branchId, HireDate = new DateTime(2022, 1, 1), InsuredSalary = insured };
 
     [Fact]
+    public async Task Employee_account_number_is_saved_cleaned_validated_and_listed()
+    {
+        using var w = new IdentityTestWorld();
+        var svc = w.Get<IEmployeeService>();
+        var branch = await w.BranchAsync();
+
+        var dto = Emp("ACC1", branch);
+        dto.AccountNumber = "  EG38 0019   0005 0000 0000 2631 8000 2 ";
+        var created = await svc.CreateAsync(dto);
+        Assert.True(created.Succeeded, string.Join(",", created.Errors));
+        var id = created.Value;
+
+        Assert.Equal("EG38 0019 0005 0000 0000 2631 8000 2", (await w.Db.Employees.SingleAsync(e => e.Id == id)).AccountNumber);   // trimmed, spaces collapsed
+        Assert.Equal("EG38 0019 0005 0000 0000 2631 8000 2", (await svc.GetPagedAsync(new EmployeeFilterDto { Search = "2631" })).Items.Single().AccountNumber);   // listed and searchable
+        Assert.Equal("EG38 0019 0005 0000 0000 2631 8000 2", (await svc.GetForEditAsync(id))!.AccountNumber);
+
+        // optional: blank is stored as nothing, and an existing employee can get one later
+        var noAccount = Emp("ACC2", branch);
+        noAccount.AccountNumber = "   ";
+        var id2 = (await svc.CreateAsync(noAccount)).Value;
+        Assert.Null((await w.Db.Employees.AsNoTracking().SingleAsync(e => e.Id == id2)).AccountNumber);
+
+        var edit = (await svc.GetForEditAsync(id2))!;
+        edit.AccountNumber = "123-456-789";
+        Assert.True((await svc.UpdateAsync(edit)).Succeeded);
+        Assert.Equal("123-456-789", (await w.Db.Employees.AsNoTracking().SingleAsync(e => e.Id == id2)).AccountNumber);
+
+        // invalid characters or too long
+        foreach (var bad in new[] { "123/456", "حساب 123", new string('1', 35), "- -" })
+        {
+            var x = Emp("BAD" + bad.Length, branch);
+            x.AccountNumber = bad;
+            Assert.Contains("Err_AccountNumberFormat", (await svc.CreateAsync(x)).Errors);
+        }
+
+        // unique: another employee cannot take the same account, even typed with other spaces, dashes or case
+        foreach (var dup in new[] { "EG38 0019 0005 0000 0000 2631 8000 2", "eg380019000500000000263180002", "EG38-0019-0005-0000-0000-2631-8000-2" })
+        {
+            var x = Emp("DUP" + dup.Length, branch);
+            x.AccountNumber = dup;
+            Assert.Contains("Err_AccountNumberExists", (await svc.CreateAsync(x)).Errors);
+        }
+        var other = (await svc.GetForEditAsync(id2))!;
+        other.AccountNumber = "EG380019000500000000263180002";
+        Assert.Contains("Err_AccountNumberExists", (await svc.UpdateAsync(other)).Errors);
+
+        // the employee who owns it can still save their own record unchanged
+        Assert.True((await svc.UpdateAsync((await svc.GetForEditAsync(id))!)).Succeeded);
+    }
+
+    [Fact]
     public async Task Employee_create_generates_code_when_blank()
     {
         using var w = new IdentityTestWorld();
@@ -225,6 +276,6 @@ public class MasterDataServiceTests
         Assert.Contains("Err_DateRequired", (await svc.SaveComponentsAsync(e.Id, default, new() { [fixedComp.Id] = 1 })).Errors);
         Assert.Contains("Err_NotFound", (await svc.SaveComponentsAsync(999, date, new() { [fixedComp.Id] = 1 })).Errors);
         Assert.Equal(0, await w.Db.EmployeeComponents.CountAsync());
-        Assert.Equal(0, (await svc.SaveComponentsAsync(e.Id, date, new() { [fixedComp.Id] = 0 })).Value);   // zero with no history: nothing to record
+        Assert.Empty((await svc.SaveComponentsAsync(e.Id, date, new() { [fixedComp.Id] = 0 })).Value!);   // zero with no history: nothing to record
     }
 }

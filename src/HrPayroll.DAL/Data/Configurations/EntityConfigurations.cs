@@ -26,8 +26,11 @@ public class EmployeeConfig : IEntityTypeConfiguration<Employee>
         b.Property(x => x.NameEn).HasMaxLength(200);
         b.Property(x => x.HireDate).HasColumnType("date");
         b.Property(x => x.UserId).HasMaxLength(450);
+        b.Property(x => x.AccountNumber).HasMaxLength(50);   // an IBAN (max 34 characters) plus the spaces people type between groups
         b.HasIndex(x => x.Code).IsUnique().HasFilter("[IsDeleted] = 0");
         b.HasIndex(x => x.UserId).IsUnique().HasFilter("[UserId] IS NOT NULL AND [IsDeleted] = 0");
+        // Backstop for the service check (which also ignores spaces, dashes and case): one employee per account number.
+        b.HasIndex(x => x.AccountNumber).IsUnique().HasFilter("[AccountNumber] IS NOT NULL AND [IsDeleted] = 0");
         b.HasIndex(x => x.BranchId);
         b.HasOne(x => x.Branch).WithMany(x => x.Employees).HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
     }

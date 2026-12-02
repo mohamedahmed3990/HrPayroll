@@ -26,8 +26,11 @@ public interface IEmployeeService
     Task<OperationResult> SetActiveAsync(int id, bool active);
     /// <summary>Soft-deletes an employee that has no payroll history.</summary>
     Task<OperationResult> DeleteAsync(int id);
-    /// <summary>Saves new fixed-component values effective from a date; unchanged values are left alone.</summary>
-    Task<OperationResult<int>> SaveComponentsAsync(int employeeId, DateTime effectiveFrom, Dictionary<int, decimal> amounts);
+    /// <summary>
+    /// Saves new fixed-component values effective from a date; unchanged values are left alone. Returns each recorded
+    /// value with the date range it covers. Refused (Err_PayDateInClosedMonth) when a change would reach an approved or locked month.
+    /// </summary>
+    Task<OperationResult<List<SavedComponentValueDto>>> SaveComponentsAsync(int employeeId, DateTime effectiveFrom, Dictionary<int, decimal> amounts);
 }
 
 public interface IPayComponentService

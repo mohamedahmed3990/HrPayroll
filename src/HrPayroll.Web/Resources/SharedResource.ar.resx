@@ -109,6 +109,10 @@
   <data name="Branch" xml:space="preserve"><value>الفرع</value></data>
   <data name="HireDate" xml:space="preserve"><value>تاريخ التعيين</value></data>
   <data name="InsuredSalary" xml:space="preserve"><value>الراتب التأميني</value></data>
+  <data name="AccountNumber" xml:space="preserve"><value>رقم الحساب</value></data>
+  <data name="AccountNumberHint" xml:space="preserve"><value>رقم الحساب البنكي أو الآيبان الذي يُحوَّل عليه الراتب. اختياري.</value></data>
+  <data name="Err_AccountNumberFormat" xml:space="preserve"><value>رقم الحساب يقبل الحروف الإنجليزية والأرقام والمسافات والشرطات فقط، بحد أقصى 34 حرفًا أو رقمًا.</value></data>
+  <data name="Err_AccountNumberExists" xml:space="preserve"><value>رقم الحساب هذا مسجل بالفعل لموظف آخر.</value></data>
   <data name="InsuredSalaryHint" xml:space="preserve"><value>أساس حساب التأمينات، ولا يدخل في إجمالي المستحق.</value></data>
   <data name="HasLogin" xml:space="preserve"><value>لديه حساب دخول</value></data>
   <data name="SearchEmployeeHint" xml:space="preserve"><value>ابحث بالكود أو الاسم</value></data>
@@ -143,6 +147,12 @@
   <data name="SaveComponents" xml:space="preserve"><value>حفظ التغييرات</value></data>
   <data name="ComponentsHint" xml:space="preserve"><value>أدخل المبالغ الجديدة وتاريخ بدء سريانها. الشهور السابقة تحتفظ بقيمها القديمة. اترك القيمة كما هي للإبقاء عليها.</value></data>
   <data name="ComponentsUpdated" xml:space="preserve"><value>تم تحديث {0} قيمة</value></data>
+  <data name="ValueSavedRange" xml:space="preserve"><value>{0} = {1} من {2} حتى {3}</value></data>
+  <data name="ValueSavedOpen" xml:space="preserve"><value>{0} = {1} من {2} (بدون تاريخ انتهاء)</value></data>
+  <data name="ScheduledChange" xml:space="preserve"><value>تغيير مجدول</value></data>
+  <data name="Timing.Past" xml:space="preserve"><value>سابقة</value></data>
+  <data name="Timing.Current" xml:space="preserve"><value>حالية</value></data>
+  <data name="Timing.Scheduled" xml:space="preserve"><value>مجدولة</value></data>
   <data name="NoChanges" xml:space="preserve"><value>لا توجد تغييرات للحفظ</value></data>
 
   <!-- Excel import -->
@@ -173,6 +183,7 @@
   <data name="Imp_NameMissing" xml:space="preserve"><value>اسم الموظف فارغ.</value></data>
   <data name="Imp_BranchUnknown" xml:space="preserve"><value>فرع غير معروف:</value></data>
   <data name="Imp_HireDateInvalid" xml:space="preserve"><value>تاريخ التعيين مفقود أو غير صالح.</value></data>
+  <data name="Imp_PayDateInClosedMonth" xml:space="preserve"><value>تم تخطي الصف: تاريخ السريان يقع في شهر معتمد أو مقفل. استخدم تاريخًا بعد آخر يوم مغلق، أو أعد فتح الشهر. آخر يوم مغلق:</value></data>
   <data name="Imp_AmountInvalid" xml:space="preserve"><value>رقم غير صالح في:</value></data>
   <data name="Imp_SignWarning" xml:space="preserve"><value>إشارة غير متوقعة، تم استخدام القيمة المطلقة:</value></data>
   <data name="Imp_ExistingSkipped" xml:space="preserve"><value>الموظف موجود بالفعل وتم تركه بدون تغيير:</value></data>
@@ -187,6 +198,7 @@
   <data name="Err_NegativeAmount" xml:space="preserve"><value>المبلغ لا يمكن أن يكون سالبًا</value></data>
   <data name="Err_ComponentInvalid" xml:space="preserve"><value>مكوّن راتب غير معروف</value></data>
   <data name="Err_DateRequired" xml:space="preserve"><value>أدخل تاريخًا</value></data>
+  <data name="Err_PayDateInClosedMonth" xml:space="preserve"><value>لم يتم حفظ أي شيء: تاريخ السريان يقع في شهر معتمد أو مقفل. اختر تاريخًا بعد هذا الشهر، أو ألغِ اعتماد الشهر / افتح قفله أولًا.</value></data>
   <data name="Err_HireDate" xml:space="preserve"><value>تاريخ التعيين غير صالح</value></data>
   <data name="Err_InvalidFile" xml:space="preserve"><value>اختر ملف .xlsx صالحًا (حتى 10 ميجابايت)</value></data>
   <data name="Err_FileUnreadable" xml:space="preserve"><value>تعذرت قراءة الملف</value></data>

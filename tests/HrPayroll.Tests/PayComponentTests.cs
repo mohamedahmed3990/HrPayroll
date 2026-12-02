@@ -237,7 +237,7 @@ public class PayComponentTests
 
         // and a value can be saved for it
         var saved = await employees.SaveComponentsAsync(empId, new DateTime(2026, 11, 1), new Dictionary<int, decimal> { [compId] = 750m });
-        Assert.Equal(1, saved.Value);
+        Assert.Single(saved.Value!);
         Assert.Equal(750m, (await employees.GetDetailsAsync(empId, new DateTime(2026, 11, 30)))!.Components.Single(c => c.Code == "bonus").Amount);
     }
 

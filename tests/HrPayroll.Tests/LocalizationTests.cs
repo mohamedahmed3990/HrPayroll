@@ -131,6 +131,7 @@ public class LocalizationTests
         needed.AddRange(Enum.GetNames<ComponentSource>().Select(s => ($"Source.{s}", "component sources")));
         needed.AddRange(new[] { PayrollRules.WarnNegativeNet, PayrollRules.WarnNoMonthlyInputs, PayrollRules.WarnTaxMismatch }.Select(w => ($"Warn.{w}", "payroll warnings")));
         needed.Add(("Calc.PercentOfInsuredSalary", "calculation types"));
+        needed.AddRange(Enum.GetNames<HrPayroll.BLL.Dtos.ValueTiming>().Select(s => ($"Timing.{s}", "pay value timings")));
 
         AssertAllPresent(needed, "Dynamic keys are");
     }

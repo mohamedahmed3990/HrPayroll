@@ -200,6 +200,10 @@ namespace HrPayroll.DAL.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AccountNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<int>("BranchId")
                         .HasColumnType("int");
 
@@ -253,6 +257,10 @@ namespace HrPayroll.DAL.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AccountNumber")
+                        .IsUnique()
+                        .HasFilter("[AccountNumber] IS NOT NULL AND [IsDeleted] = 0");
 
                     b.HasIndex("BranchId");
 

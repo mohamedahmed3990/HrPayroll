@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using HrPayroll.BLL.Common;
 using HrPayroll.BLL.Dtos;
+using HrPayroll.BLL.Payroll;
 using HrPayroll.BLL.Services.Interfaces;
 using HrPayroll.DAL.Common;
 using HrPayroll.DAL.Entities;
@@ -12,6 +13,10 @@ namespace HrPayroll.BLL.Services;
 public class EmployeeService : IEmployeeService
 {
     private static readonly Regex CodePattern = new(@"^[A-Za-z0-9_\-]{1,20}$", RegexOptions.Compiled);
+    // Account number or IBAN: latin letters, digits, spaces and dashes. At most 34 letters/digits (the longest IBAN);
+    // the separators people type between groups do not count, and the whole text fits the 50-character column.
+    private static readonly Regex AccountPattern = new(@"^(?=.{1,50}$)[A-Za-z0-9 \-]+$", RegexOptions.Compiled);
+    private static bool IsValidAccount(string s) => AccountPattern.IsMatch(s) && s.Count(char.IsLetterOrDigit) is >= 1 and <= 34;
 
     private readonly IUnitOfWork _uow;
     private readonly IAuditService _audit;
@@ -48,7 +53,7 @@ public class EmployeeService : IEmployeeService
             {
                 Id = e.Id, Code = e.Code, Name = NameHelper.Pick(e.NameAr, e.NameEn),
                 BranchName = NameHelper.Pick(e.Branch.NameAr, e.Branch.NameEn),
-                HireDate = e.HireDate, InsuredSalary = e.InsuredSalary, IsActive = e.IsActive,
+                HireDate = e.HireDate, InsuredSalary = e.InsuredSalary, AccountNumber = e.AccountNumber, IsActive = e.IsActive,
                 HasLogin = e.UserId != null
             }).ToList()
         };
@@ -71,11 +76,14 @@ public class EmployeeService : IEmployeeService
 
         var components = defs.Select(d =>
         {
-            var current = ComponentHistory.InEffect(emp.Components.Where(r => r.ComponentId == d.Id), date);
+            var rows = emp.Components.Where(r => r.ComponentId == d.Id).ToList();
+            var current = ComponentHistory.InEffect(rows, date);
+            var next = ComponentHistory.NextAfter(rows, date);
             return new ComponentValueDto
             {
                 ComponentId = d.Id, Code = d.Code, Name = NameHelper.Pick(d.NameAr, d.NameEn), Kind = d.Kind,
-                Amount = current?.Amount ?? 0m, EffectiveFrom = current?.EffectiveFrom
+                Amount = current?.Amount ?? 0m, EffectiveFrom = current?.EffectiveFrom, EffectiveTo = current?.EffectiveTo,
+                NextAmount = next?.Amount, NextEffectiveFrom = next?.EffectiveFrom
             };
         }).ToList();
 
@@ -85,6 +93,7 @@ public class EmployeeService : IEmployeeService
             {
                 ComponentName = NameHelper.Pick(r.Component.NameAr, r.Component.NameEn), Kind = r.Component.Kind,
                 Amount = r.Amount, EffectiveFrom = r.EffectiveFrom, EffectiveTo = r.EffectiveTo,
+                Timing = ComponentHistory.TimingOf(r, date),
                 ChangedBy = r.UpdatedBy ?? r.CreatedBy, ChangedAt = r.UpdatedAt ?? r.CreatedAt
             }).ToList();
 
@@ -111,7 +120,8 @@ public class EmployeeService : IEmployeeService
         var emp = new Employee
         {
             Code = code, NameAr = dto.NameAr.Trim(), NameEn = Clean(dto.NameEn), BranchId = dto.BranchId,
-            HireDate = dto.HireDate.Date, InsuredSalary = Math.Round(dto.InsuredSalary, 2), IsActive = dto.IsActive
+            HireDate = dto.HireDate.Date, InsuredSalary = Math.Round(dto.InsuredSalary, 2),
+            AccountNumber = CleanAccount(dto.AccountNumber), IsActive = dto.IsActive
         };
         await _uow.Employees.AddAsync(emp);
         await _uow.CommitAsync();
@@ -134,6 +144,7 @@ public class EmployeeService : IEmployeeService
         emp.BranchId = dto.BranchId;
         emp.HireDate = dto.HireDate.Date;
         emp.InsuredSalary = Math.Round(dto.InsuredSalary, 2);
+        emp.AccountNumber = CleanAccount(dto.AccountNumber);
         emp.IsActive = dto.IsActive;
         _uow.Employees.Update(emp);
         await _uow.CommitAsync();
@@ -173,22 +184,37 @@ public class EmployeeService : IEmployeeService
         return OperationResult.Ok();
     }
 
-    public async Task<OperationResult<int>> SaveComponentsAsync(int employeeId, DateTime effectiveFrom, Dictionary<int, decimal> amounts)
+    /// <summary>
+    /// Records the posted fixed pay values from <paramref name="effectiveFrom"/> onward. Returns the values that were
+    /// recorded, each with the date range it now covers (an empty list when nothing changed).
+    /// A change that would apply to an approved or locked month is refused, and then nothing is saved.
+    /// </summary>
+    public async Task<OperationResult<List<SavedComponentValueDto>>> SaveComponentsAsync(int employeeId, DateTime effectiveFrom, Dictionary<int, decimal> amounts)
     {
-        if (effectiveFrom == default) return OperationResult<int>.Fail("Err_DateRequired");
+        static OperationResult<List<SavedComponentValueDto>> Fail(string key) => OperationResult<List<SavedComponentValueDto>>.Fail(key);
+
+        if (effectiveFrom == default) return Fail("Err_DateRequired");
+        effectiveFrom = effectiveFrom.Date;
         var emp = await _uow.Employees.GetWithComponentsAsync(employeeId);
-        if (emp == null) return OperationResult<int>.Fail("Err_NotFound");
+        if (emp == null) return Fail("Err_NotFound");
 
         var defs = (await _uow.Repository<PayComponent>().FindAsync(c => c.Source == ComponentSource.Fixed && c.IsActive))
                    .ToDictionary(c => c.Id);
 
         foreach (var (componentId, amount) in amounts)
         {
-            if (!defs.ContainsKey(componentId)) return OperationResult<int>.Fail("Err_ComponentInvalid");
-            if (amount < 0) return OperationResult<int>.Fail("Err_NegativeAmount");
+            if (!defs.ContainsKey(componentId)) return Fail("Err_ComponentInvalid");
+            if (amount < 0) return Fail("Err_NegativeAmount");
         }
 
+        // Checked before anything is touched. Re-posting unchanged values with an old date is harmless and allowed.
+        var closedThrough = PayrollRules.ClosedThrough(await _uow.Periods.GetAllAsync());
+        if (effectiveFrom <= closedThrough
+            && amounts.Any(a => ComponentHistory.WouldChange(emp.Components.Where(r => r.ComponentId == a.Key), effectiveFrom, Math.Round(a.Value, 2))))
+            return Fail("Err_PayDateInClosedMonth");
+
         var changes = new List<object>();
+        var saved = new List<SavedComponentValueDto>();
         foreach (var (componentId, rawAmount) in amounts)
         {
             var amount = Math.Round(rawAmount, 2);
@@ -204,15 +230,22 @@ public class EmployeeService : IEmployeeService
                 added.ComponentId = componentId;
                 await _uow.Repository<EmployeeComponent>().AddAsync(added);
             }
-            changes.Add(new { Component = defs[componentId].Code, From = before, To = amount });
+            var range = ComponentHistory.InEffect(rows, effectiveFrom)!;   // the row this save wrote
+            var def = defs[componentId];
+            changes.Add(new { Component = def.Code, From = before, To = amount, Until = range.EffectiveTo?.ToString("yyyy-MM-dd") });
+            saved.Add(new SavedComponentValueDto
+            {
+                Name = NameHelper.Pick(def.NameAr, def.NameEn), Amount = amount,
+                EffectiveFrom = range.EffectiveFrom, EffectiveTo = range.EffectiveTo
+            });
         }
 
-        if (changes.Count == 0) return OperationResult<int>.Ok(0);
+        if (changes.Count == 0) return OperationResult<List<SavedComponentValueDto>>.Ok(saved);
 
         await _uow.CommitAsync();
         await _audit.LogAsync("UpdateComponents", "Employee", emp.Id.ToString(),
             newValues: new { EffectiveFrom = effectiveFrom.ToString("yyyy-MM-dd"), Changes = changes });
-        return OperationResult<int>.Ok(changes.Count);
+        return OperationResult<List<SavedComponentValueDto>>.Ok(saved);
     }
 
     // ---------- helpers ----------
@@ -229,6 +262,9 @@ public class EmployeeService : IEmployeeService
 
         if (string.IsNullOrWhiteSpace(dto.NameAr)) errors.Add("Err_Required");
         if (dto.InsuredSalary < 0) errors.Add("Err_NegativeAmount");
+        var account = CleanAccount(dto.AccountNumber);
+        if (account != null && !IsValidAccount(account)) errors.Add("Err_AccountNumberFormat");
+        else if (account != null && await _uow.Employees.AccountNumberExistsAsync(account, existing?.Id)) errors.Add("Err_AccountNumberExists");
         if (dto.HireDate.Year < 1950 || dto.HireDate.Date > DateTime.Today.AddYears(1)) errors.Add("Err_HireDate");
 
         var branch = await _uow.Repository<Branch>().GetByIdAsync(dto.BranchId);
@@ -240,11 +276,14 @@ public class EmployeeService : IEmployeeService
     private static EmployeeFormDto ToForm(Employee e) => new()
     {
         Id = e.Id, Code = e.Code, NameAr = e.NameAr, NameEn = e.NameEn, BranchId = e.BranchId,
-        HireDate = e.HireDate, InsuredSalary = e.InsuredSalary, IsActive = e.IsActive
+        HireDate = e.HireDate, InsuredSalary = e.InsuredSalary, AccountNumber = e.AccountNumber, IsActive = e.IsActive
     };
 
     private static object Snapshot(Employee e) =>
-        new { e.Code, e.NameAr, e.NameEn, e.BranchId, HireDate = e.HireDate.ToString("yyyy-MM-dd"), e.InsuredSalary, e.IsActive };
+        new { e.Code, e.NameAr, e.NameEn, e.BranchId, HireDate = e.HireDate.ToString("yyyy-MM-dd"), e.InsuredSalary, e.AccountNumber, e.IsActive };
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
+    /// <summary>Trimmed, with runs of spaces collapsed to one; blank means no account number.</summary>
+    private static string? CleanAccount(string? s) => Clean(s) is { } t ? Regex.Replace(t, @"\s+", " ") : null;
 }

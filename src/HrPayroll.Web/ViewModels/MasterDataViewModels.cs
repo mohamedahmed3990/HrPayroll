@@ -77,6 +77,10 @@ public class EmployeeFormViewModel
     [Display(Name = "InsuredSalary")]
     public decimal? InsuredSalary { get; set; }
 
+    [StringLength(50, ErrorMessage = "Err_AccountNumberFormat")]
+    [Display(Name = "AccountNumber")]
+    public string? AccountNumber { get; set; }
+
     [Display(Name = "Active")]
     public bool IsActive { get; set; } = true;
 
@@ -85,13 +89,13 @@ public class EmployeeFormViewModel
     public EmployeeFormDto ToDto() => new()
     {
         Id = Id, Code = Code ?? string.Empty, NameAr = NameAr, NameEn = NameEn, BranchId = BranchId ?? 0,
-        HireDate = HireDate ?? DateTime.Today, InsuredSalary = InsuredSalary ?? 0m, IsActive = IsActive
+        HireDate = HireDate ?? DateTime.Today, InsuredSalary = InsuredSalary ?? 0m, AccountNumber = AccountNumber, IsActive = IsActive
     };
 
     public static EmployeeFormViewModel From(EmployeeFormDto d) => new()
     {
         Id = d.Id, Code = d.Code, NameAr = d.NameAr, NameEn = d.NameEn, BranchId = d.BranchId,
-        HireDate = d.HireDate, InsuredSalary = d.InsuredSalary, IsActive = d.IsActive
+        HireDate = d.HireDate, InsuredSalary = d.InsuredSalary, AccountNumber = d.AccountNumber, IsActive = d.IsActive
     };
 }
 

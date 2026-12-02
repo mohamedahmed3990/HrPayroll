@@ -1,3 +1,4 @@
+using HrPayroll.DAL.Entities;
 using HrPayroll.DAL.Enums;
 
 namespace HrPayroll.BLL.Payroll;
@@ -46,6 +47,15 @@ public static class PayrollRules
     /// therefore applies to the whole month (there is no proration), and one that starts next month does not.
     /// </summary>
     public static DateTime ReferenceDate(int year, int month) => new(year, month, DateTime.DaysInMonth(year, month));
+
+    /// <summary>
+    /// The last day of the latest approved or locked month, or null when there is none. A fixed pay value starting on
+    /// or before this date would apply to a month whose payslips are already final, so such a change is refused.
+    /// </summary>
+    public static DateTime? ClosedThrough(IEnumerable<PayrollPeriod> periods) =>
+        periods.Where(p => p.Status is PeriodStatus.Approved or PeriodStatus.Locked)
+               .Select(p => (DateTime?)ReferenceDate(p.Year, p.Month))
+               .Max();
 
     /// <summary>Money rounding as Excel's ROUND does it: halves go away from zero (not banker's rounding).</summary>
     public static decimal Round(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);

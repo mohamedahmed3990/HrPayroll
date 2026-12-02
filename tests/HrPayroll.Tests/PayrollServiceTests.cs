@@ -1,4 +1,5 @@
 using ClosedXML.Excel;
+using HrPayroll.BLL.Dtos;
 using HrPayroll.BLL.Services;
 using HrPayroll.DAL.Abstractions;
 using HrPayroll.DAL.Data;
@@ -281,8 +282,11 @@ public class PayrollServiceTests
         await e.Svc.CalculateAsync(e.PeriodId);
         await e.Svc.ApproveAsync(e.PeriodId);
 
-        // later edits to pay, the component rate and the component name must not touch the approved numbers
-        await new EmployeeService(e.Uow, e.Audit).SaveComponentsAsync(emp.Id, new DateTime(2026, 11, 25), new() { [e.Comp["basic_salary"]] = 5000 });
+        // later edits to pay, the component rate and the component name must not touch the approved numbers.
+        // A pay change dated inside the approved month is refused outright; one dated after it is allowed.
+        var employees = new EmployeeService(e.Uow, e.Audit);
+        Assert.Contains("Err_PayDateInClosedMonth", (await employees.SaveComponentsAsync(emp.Id, new DateTime(2026, 11, 25), new() { [e.Comp["basic_salary"]] = 5000 })).Errors);
+        Assert.True((await employees.SaveComponentsAsync(emp.Id, new DateTime(2026, 12, 1), new() { [e.Comp["basic_salary"]] = 5000 })).Succeeded);
         var basic = await e.Db.PayComponents.SingleAsync(c => c.Code == "basic_salary");
         basic.NameAr = "اسم جديد";
         await e.Db.SaveChangesAsync();
@@ -291,6 +295,151 @@ public class PayrollServiceTests
         Assert.False(sheet.IsStale);                         // approved months are final: no stale banner
         Assert.Equal(1000m, sheet.Rows.Single().Gross);
         Assert.Equal("الراتب الاساسى", sheet.Columns.First().NameAr);   // the column name as it was when calculated
+    }
+
+    // ---------- fixed pay changes vs approved / locked months ----------
+
+    [Theory]
+    [InlineData(PeriodStatus.Approved)]
+    [InlineData(PeriodStatus.Locked)]
+    public async Task A_pay_change_reaching_an_approved_or_locked_month_is_refused_and_saves_nothing(PeriodStatus status)
+    {
+        var e = await CreateAsync();   // November 2026
+        var emp = await AddEmployee(e, "A1", 0, new() { ["basic_salary"] = 1000 });
+        await SetStatus(e, status);
+        var svc = new EmployeeService(e.Uow, e.Audit);
+
+        foreach (var date in new[] { new DateTime(2026, 11, 30), new DateTime(2026, 11, 1), new DateTime(2026, 6, 1) })
+        {
+            var result = await svc.SaveComponentsAsync(emp.Id, date, new() { [e.Comp["basic_salary"]] = 1200, [e.Comp["fuel_allowance"]] = 300 });
+            Assert.Contains("Err_PayDateInClosedMonth", result.Errors);
+        }
+
+        var rows = await e.Db.EmployeeComponents.AsNoTracking().Where(r => r.EmployeeId == emp.Id).ToListAsync();
+        Assert.Single(rows);                                   // nothing added, nothing closed
+        Assert.Equal(1000m, rows[0].Amount);
+        Assert.Null(rows[0].EffectiveTo);
+        Assert.Equal(0, e.Audit.Calls);                       // no audit entry for a refused save
+    }
+
+    [Fact]
+    public async Task A_pay_change_after_the_closed_month_is_allowed_and_reports_its_date_range()
+    {
+        var e = await CreateAsync();
+        var emp = await AddEmployee(e, "A1", 0, new() { ["basic_salary"] = 1000 });
+        await SetStatus(e, PeriodStatus.Locked);
+        var svc = new EmployeeService(e.Uow, e.Audit);
+
+        await svc.SaveComponentsAsync(emp.Id, new DateTime(2027, 3, 1), new() { [e.Comp["basic_salary"]] = 2000 });     // scheduled raise
+        var result = await svc.SaveComponentsAsync(emp.Id, new DateTime(2026, 12, 1), new() { [e.Comp["basic_salary"]] = 1500 });
+
+        Assert.True(result.Succeeded);
+        var saved = Assert.Single(result.Value!);
+        Assert.Equal(1500m, saved.Amount);
+        Assert.Equal(new DateTime(2026, 12, 1), saved.EffectiveFrom);
+        Assert.Equal(new DateTime(2027, 2, 28), saved.EffectiveTo);    // up to the scheduled raise, which is kept
+        Assert.Equal(2000m, (await e.Db.EmployeeComponents.SingleAsync(r => r.EffectiveFrom == new DateTime(2027, 3, 1))).Amount);
+    }
+
+    [Fact]
+    public async Task Reposting_unchanged_values_with_a_closed_date_is_not_an_error()
+    {
+        var e = await CreateAsync();
+        var emp = await AddEmployee(e, "A1", 0, new() { ["basic_salary"] = 1000 });
+        await SetStatus(e, PeriodStatus.Approved);
+
+        // the employee page posts every component; leaving them as they are must not be blocked
+        var result = await new EmployeeService(e.Uow, e.Audit)
+            .SaveComponentsAsync(emp.Id, new DateTime(2026, 11, 1), new() { [e.Comp["basic_salary"]] = 1000, [e.Comp["fuel_allowance"]] = 0 });
+
+        Assert.True(result.Succeeded);
+        Assert.Empty(result.Value!);
+    }
+
+    [Fact]
+    public async Task A_calculated_but_not_approved_month_does_not_block_pay_changes()
+    {
+        var e = await CreateAsync();
+        var emp = await AddEmployee(e, "A1", 0, new() { ["basic_salary"] = 1000 });
+        await e.Svc.CalculateAsync(e.PeriodId);
+
+        var result = await new EmployeeService(e.Uow, e.Audit).SaveComponentsAsync(emp.Id, new DateTime(2026, 11, 1), new() { [e.Comp["basic_salary"]] = 1200 });
+
+        Assert.True(result.Succeeded);
+        Assert.True((await e.Svc.GetSheetAsync(e.PeriodId, null, null))!.IsStale);   // the existing "recalculate" warning covers it
+    }
+
+    [Fact]
+    public async Task Closed_through_is_the_last_day_of_the_latest_approved_or_locked_month()
+    {
+        var periods = new[]
+        {
+            new PayrollPeriod { Year = 2026, Month = 9, Status = PeriodStatus.Locked },
+            new PayrollPeriod { Year = 2026, Month = 10, Status = PeriodStatus.Approved },
+            new PayrollPeriod { Year = 2026, Month = 11, Status = PeriodStatus.Calculated },
+            new PayrollPeriod { Year = 2026, Month = 12, Status = PeriodStatus.Open }
+        };
+        Assert.Equal(new DateTime(2026, 10, 31), HrPayroll.BLL.Payroll.PayrollRules.ClosedThrough(periods));
+        Assert.Null(HrPayroll.BLL.Payroll.PayrollRules.ClosedThrough(periods.Skip(2)));
+        await Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task The_employee_page_shows_the_current_range_and_the_next_scheduled_value()
+    {
+        var e = await CreateAsync();
+        var emp = await AddEmployee(e, "A1", 0, new() { ["basic_salary"] = 1000 });
+        var svc = new EmployeeService(e.Uow, e.Audit);
+        await svc.SaveComponentsAsync(emp.Id, new DateTime(2026, 7, 1), new() { [e.Comp["basic_salary"]] = 1500 });
+        await svc.SaveComponentsAsync(emp.Id, new DateTime(2027, 1, 1), new() { [e.Comp["basic_salary"]] = 2000 });
+
+        var details = (await svc.GetDetailsAsync(emp.Id, new DateTime(2026, 12, 2)))!;
+        var basic = details.Components.Single(c => c.Code == "basic_salary");
+
+        Assert.Equal(1500m, basic.Amount);
+        Assert.Equal(new DateTime(2026, 7, 1), basic.EffectiveFrom);
+        Assert.Equal(new DateTime(2026, 12, 31), basic.EffectiveTo);
+        Assert.Equal(2000m, basic.NextAmount);
+        Assert.Equal(new DateTime(2027, 1, 1), basic.NextEffectiveFrom);
+        Assert.Equal(new[] { ValueTiming.Scheduled, ValueTiming.Current, ValueTiming.Past },
+                     details.History.Select(h => h.Timing).ToArray());   // newest first
+    }
+
+    private static MemoryStream ImportFile(string code, decimal basic)
+    {
+        var ms = new MemoryStream();
+        using (var wb = new XLWorkbook())
+        {
+            var ws = wb.AddWorksheet("s");
+            var headers = new[] { "الكود", "اسم الموظف", "الفرع", "تاريخ التعيين", "الراتب التأميني", "الراتب الاساسى" };
+            for (var i = 0; i < headers.Length; i++) ws.Cell(1, i + 1).Value = headers[i];
+            ws.Cell(2, 1).Value = code; ws.Cell(2, 2).Value = "x"; ws.Cell(2, 3).Value = "فرع الكوربة";
+            ws.Cell(2, 4).Value = new DateTime(2020, 1, 1); ws.Cell(2, 5).Value = 0; ws.Cell(2, 6).Value = basic;
+            wb.SaveAs(ms);
+        }
+        ms.Position = 0;
+        return ms;
+    }
+
+    [Fact]
+    public async Task The_excel_import_refuses_rows_that_would_change_an_approved_month()
+    {
+        var e = await CreateAsync();
+        var emp = await AddEmployee(e, "A1", 0, new() { ["basic_salary"] = 1000 });
+        await SetStatus(e, PeriodStatus.Approved);
+        var import = new EmployeeImportService(e.Uow, e.Audit);
+
+        var refused = await import.ImportAsync(ImportFile("A1", 1200), new ImportOptionsDto { EffectiveFrom = new DateTime(2026, 11, 1), UpdateExisting = true, DryRun = false });
+        Assert.Contains(refused.Messages, m => m.IsError && m.Key == "Imp_PayDateInClosedMonth" && m.Arg == "2026-11-30");
+        Assert.Equal(1, refused.Skipped);
+        Assert.Equal(1000m, (await e.Db.EmployeeComponents.AsNoTracking().SingleAsync(r => r.EmployeeId == emp.Id)).Amount);
+
+        // the same file unchanged is fine, and a later date goes through
+        var unchanged = await import.ImportAsync(ImportFile("A1", 1000), new ImportOptionsDto { EffectiveFrom = new DateTime(2026, 11, 1), UpdateExisting = true, DryRun = false });
+        Assert.DoesNotContain(unchanged.Messages, m => m.Key == "Imp_PayDateInClosedMonth");
+        var later = await import.ImportAsync(ImportFile("A1", 1200), new ImportOptionsDto { EffectiveFrom = new DateTime(2026, 12, 1), UpdateExisting = true, DryRun = false });
+        Assert.Equal(0, later.ErrorCount);
+        Assert.Equal(1200m, (await e.Db.EmployeeComponents.AsNoTracking().SingleAsync(r => r.EmployeeId == emp.Id && r.EffectiveFrom == new DateTime(2026, 12, 1))).Amount);
     }
 
     [Fact]

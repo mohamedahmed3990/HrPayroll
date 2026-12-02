@@ -11,6 +11,8 @@ public class Employee : BaseEntity
     public DateTime HireDate { get; set; }
     /// <summary>Basis of social insurance. Not part of gross.</summary>
     public decimal InsuredSalary { get; set; }
+    /// <summary>Bank account number (or IBAN) the salary is paid to. Optional.</summary>
+    public string? AccountNumber { get; set; }
     public bool IsActive { get; set; } = true;
     /// <summary>Linked Identity user (AspNetUsers.Id), when the employee has a login.</summary>
     public string? UserId { get; set; }
