@@ -19,16 +19,17 @@ public class AuditController : Controller
     // MVC fills a parameter with that name from the ROUTE (the current action, "Index"). So the query string is named explicitly.
     [HttpGet]
     public async Task<IActionResult> Index(DateTime? from, DateTime? to, string? user, [FromQuery(Name = "action")] string? auditAction,
-        string? entity, string? text, int page = 1)
+        string? entity, string? text, int page = 1, int? pageSize = null)
     {
         var action = auditAction;
+        var size = PagerModel.NormalizePageSize(pageSize);
         var query = new AuditQueryDto
         {
-            FromLocalDate = from, ToLocalDate = to, User = user, Action = action, Entity = entity, Text = text, Page = page, PageSize = 50
+            FromLocalDate = from, ToLocalDate = to, User = user, Action = action, Entity = entity, Text = text, Page = page, PageSize = size
         };
         var result = await _audit.GetPagedAsync(query);
 
-        var route = new Dictionary<string, string>();
+        var route = new Dictionary<string, string> { ["pageSize"] = size.ToString() };
         void Keep(string key, string? value) { if (!string.IsNullOrWhiteSpace(value)) route[key] = value; }
         Keep("from", from?.ToString("yyyy-MM-dd")); Keep("to", to?.ToString("yyyy-MM-dd"));
         Keep("user", user); Keep("action", action); Keep("entity", entity); Keep("text", text);
@@ -38,7 +39,10 @@ public class AuditController : Controller
             Result = result, Query = query,
             ActionOptions = (await _audit.GetActionsAsync()).Select(a => new SelectListItem(a, a, a == action)).ToList(),
             EntityOptions = (await _audit.GetEntitiesAsync()).Select(e => new SelectListItem(e, e, e == entity)).ToList(),
-            Pager = new PagerModel { Page = result.Page, TotalPages = result.TotalPages, TotalCount = result.TotalCount, Route = route }
+            Pager = new PagerModel
+            {
+                Page = result.Page, TotalPages = result.TotalPages, TotalCount = result.TotalCount, Route = route, PageSize = size
+            }
         });
     }
 }

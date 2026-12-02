@@ -4,6 +4,7 @@
 <p class="text-muted">@T["AuditIntro"]</p>
 
 <form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="pageSize" value="@Model.Pager.PageSize" />
     <div class="col-6 col-md-2"><label class="form-label small mb-1" for="from">@T["DateFrom"]</label>
         <input class="form-control" type="date" id="from" name="from" value="@q.FromLocalDate?.ToString("yyyy-MM-dd")" /></div>
     <div class="col-6 col-md-2"><label class="form-label small mb-1" for="to">@T["DateTo"]</label>
@@ -55,8 +56,12 @@
             </tbody>
         </table>
     </div>
-    <div class="card-footer d-flex align-items-center bg-white">
-        <span class="text-muted small">@T["Total"]: @Model.Result.TotalCount</span>
+    <div class="card-footer d-flex flex-wrap align-items-center gap-2 bg-white">
+        @{
+            var shownFrom = Model.Result.TotalCount == 0 ? 0 : (Model.Result.Page - 1) * Model.Result.PageSize + 1;
+            var shownTo = Model.Result.TotalCount == 0 ? 0 : shownFrom + Model.Result.Items.Count - 1;
+        }
+        <span class="text-muted small">@string.Format(T["PagerShowing"].Value, shownFrom, shownTo, Model.Result.TotalCount)</span>
         <div class="ms-auto"><partial name="_Pager" model="Model.Pager" /></div>
     </div>
 </div>

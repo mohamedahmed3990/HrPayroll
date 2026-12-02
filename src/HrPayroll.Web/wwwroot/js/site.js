@@ -1,6 +1,7 @@
 ﻿// Client-side pagination for every table in the app.
 //
-// - Applies to every <table class="table"> with more rows than the smallest page size.
+// - Applies to every <table class="table"> with more rows than the smallest page size, and to every table marked
+//   data-paging="always" however few rows it has.
 // - Opt out with data-paging="off" (tables that are already paged by the server, printed documents).
 // - Rows marked data-pin (e.g. report total rows) stay visible on every page.
 // - Rows are only hidden, never removed: inputs in hidden rows are still posted with their form,
@@ -35,7 +36,11 @@
         var body = table.tBodies[0];
         if (!body) return;
         var rows = Array.prototype.filter.call(body.rows, function (r) { return !r.hasAttribute("data-pin"); });
-        if (rows.length <= SIZES[0]) return;   // fits on one page: no pager
+        // A table that fits on one page gets no pager, unless it asks for one with data-paging="always" (the main
+        // lists, so the rows-per-page choice is always there). A lone "no results" row (one cell spanning the table) never does.
+        var always = table.getAttribute("data-paging") === "always";
+        var onlyEmptyRow = rows.length === 1 && rows[0].cells.length === 1 && rows[0].cells[0].colSpan > 1;
+        if (rows.length === 0 || onlyEmptyRow || (!always && rows.length <= SIZES[0])) return;
 
         var key = "pg:" + location.pathname + ":" + index;
         var size = parseInt(sessionStorage.getItem(key + ":size"), 10);

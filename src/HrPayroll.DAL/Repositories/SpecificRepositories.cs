@@ -181,7 +181,8 @@ public class AuditLogRepository : GenericRepository<AuditLog>, IAuditLogReposito
     public async Task<PagedResult<AuditLog>> GetPagedAsync(AuditFilter f)
     {
         var page = Math.Max(f.Page, 1);
-        var size = Math.Clamp(f.PageSize, 1, 200);
+        var all = f.PageSize <= 0;                // 0 = every matching entry on one page
+        var size = all ? 0 : Math.Clamp(f.PageSize, 1, 200);
 
         var q = Set.AsNoTracking().AsQueryable();
         if (f.FromUtc.HasValue) q = q.Where(a => a.Timestamp >= f.FromUtc.Value);
@@ -197,7 +198,10 @@ public class AuditLogRepository : GenericRepository<AuditLog>, IAuditLogReposito
         }
 
         var total = await q.CountAsync();
-        var items = await q.OrderByDescending(a => a.Timestamp).ThenByDescending(a => a.Id).Skip((page - 1) * size).Take(size).ToListAsync();
+        var ordered = q.OrderByDescending(a => a.Timestamp).ThenByDescending(a => a.Id);
+        if (all)
+            return new PagedResult<AuditLog> { Items = await ordered.ToListAsync(), TotalCount = total, Page = 1, PageSize = Math.Max(total, 1) };
+        var items = await ordered.Skip((page - 1) * size).Take(size).ToListAsync();
         return new PagedResult<AuditLog> { Items = items, TotalCount = total, Page = page, PageSize = size };
     }
 
